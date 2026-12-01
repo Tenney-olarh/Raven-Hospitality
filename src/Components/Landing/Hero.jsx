@@ -2,6 +2,7 @@ import "./Hero.css"
 import { FaHome, FaKey, FaHeadset, FaCrown, FaStar } from "react-icons/fa"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import { addDays, buildSearchParams, todayISO } from "../../utils/booking"
 
 function Hero(){
 
@@ -13,29 +14,60 @@ function Hero(){
     checkOut: "",
     guests: 2
   })
+  const [error, setError] = useState("")
 
   const handleChange = (e) => {
     const { name, value } = e.target
 
     setForm(prev => {
-      if (name === "checkIn" && !prev.checkOut) {
-        const nextDay = new Date(value)
-        nextDay.setDate(nextDay.getDate() + 1)
-        return { 
-          ...prev, 
-          checkIn: value, 
-          checkOut: nextDay.toISOString().split("T")[0] 
+      if (name === "checkIn" && value) {
+        const checkOutStillValid = prev.checkOut && prev.checkOut > value
+        return {
+          ...prev,
+          checkIn: value,
+          checkOut: checkOutStillValid ? prev.checkOut : addDays(value, 1)
         }
       }
       return { ...prev, [name]: value }
     })
+
+    setError("")
   }
 
   const handleSearch = () => {
-    console.log("Booking Data:", form)
+    const destination = form.destination.trim()
 
-  
-    navigate("/login")
+    if (!destination) {
+      setError("Enter a destination to search available stays.")
+      return
+    }
+
+    if (!form.checkIn || !form.checkOut) {
+      setError("Choose your check-in and check-out dates to continue.")
+      return
+    }
+
+    if (form.checkOut <= form.checkIn) {
+      setError("Check-out must be after check-in.")
+      return
+    }
+
+    const guestCount = Number(form.guests)
+
+    if (!Number.isFinite(guestCount) || guestCount < 1) {
+      setError("Add at least one guest.")
+      return
+    }
+
+    setError("")
+    navigate(
+      `/stays?${buildSearchParams({
+        destination,
+        checkIn: form.checkIn,
+        checkOut: form.checkOut,
+        guests: guestCount
+      }).toString()}`
+    )
   }
 
   const formatDate = (date) => {
@@ -101,6 +133,7 @@ function Hero(){
                   type="date"
                   name="checkIn"
                   value={form.checkIn}
+                  min={todayISO()}
                   onChange={handleChange}
                 />
                 <span aria-hidden="true">
@@ -118,6 +151,7 @@ function Hero(){
                   type="date"
                   name="checkOut"
                   value={form.checkOut}
+                  min={form.checkIn || todayISO()}
                   onChange={handleChange}
                 />
                 <span aria-hidden="true">
@@ -139,7 +173,13 @@ function Hero(){
 
             </div>
 
-            <button className="search-btn" onClick={handleSearch}>
+            {error && (
+              <p className="booking-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button type="button" className="search-btn" onClick={handleSearch}>
               SEARCH AVAILABLE STAYS
             </button>
 

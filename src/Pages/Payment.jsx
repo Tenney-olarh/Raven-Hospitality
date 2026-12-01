@@ -1,7 +1,18 @@
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useMemo, useState } from "react";
 import { AppleLogo, GoogleLogo } from "../Components/BrandIcons.jsx";
+import BookingSteps from "../Components/BookingSteps.jsx";
 import Footer from "../Components/Footer/Footer.jsx";
+import { getStayById } from "../data/stays.js";
+import {
+  addDays,
+  buildSearchParams,
+  formatCurrency,
+  formatDate,
+  nightsBetween,
+  pluralize,
+  todayISO,
+} from "../utils/booking.js";
 import "../Styles/payment.css";
 import logo from "../assets/logo.svg";
 
@@ -11,25 +22,7 @@ const paymentMethods = [
   { id: "google", label: "Google Pay", icon: GoogleLogo },
 ];
 
-const booking = {
-  title: "Luxury King Suite",
-  hotel: "Raven London Central",
-  dates: "Dec 12 – Dec 15, 2026",
-  duration: "3 Nights",
-  guests: "2 Adults",
-  roomSubtotal: 225000,
-  taxes: 30000,
-  total: 255000,
-  currency: "₦",
-};
-
-const formatCurrency = (value) =>
-  new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(value);
+const fallbackStay = getStayById("luxury-king-suite");
 
 const isValidExpiry = (value) => {
   const match = /^(0[1-9]|1[0-2])\/(\d{2})$/.exec(value);
@@ -46,6 +39,36 @@ const isValidExpiry = (value) => {
 };
 
 export default function Payment() {
+  const [searchParams] = useSearchParams();
+  const selectedStay = getStayById(searchParams.get("stay")) ?? fallbackStay;
+  const checkIn = searchParams.get("checkIn") || todayISO();
+  const checkOut = searchParams.get("checkOut") || addDays(checkIn, 3);
+  const nights = nightsBetween(checkIn, checkOut);
+  const guestCount = Math.max(1, Number(searchParams.get("guests")) || 2);
+
+  const roomSubtotal = selectedStay.price * nights;
+  const taxes = Math.round(roomSubtotal * 0.12);
+  const total = roomSubtotal + taxes;
+
+  const booking = {
+    title: selectedStay.title,
+    hotel: `Raven ${selectedStay.city}`,
+    city: selectedStay.city,
+    dates: `${formatDate(checkIn)} – ${formatDate(checkOut)}`,
+    duration: pluralize(nights, "Night"),
+    guests: pluralize(guestCount, "Adult"),
+    roomSubtotal,
+    taxes,
+    total,
+    image: selectedStay.image,
+  };
+
+  const backToStays = buildSearchParams({
+    checkIn,
+    checkOut,
+    guests: guestCount,
+  });
+
   const [method, setMethod] = useState("card");
   const [cardName, setCardName] = useState("");
   const [cardNumber, setCardNumber] = useState("");
@@ -97,11 +120,13 @@ export default function Payment() {
       </header>
 
       <main className="payment-page">
+        <BookingSteps current={3} />
+
         <section className="checkout">
           <div className="checkout__form">
             <h1 className="checkout__title">Secure Checkout</h1>
             <p className="checkout__subtitle">
-              Confirm your details for an exceptional stay in London.
+              Confirm your details for an exceptional stay in {booking.city}.
             </p>
 
             {confirmed && (
@@ -248,11 +273,24 @@ export default function Payment() {
           <aside className="checkout__summary">
             <div className="summary-card">
               <div className="summary-card__media" aria-hidden="true">
-                <div className="summary-card__image" />
+                <div
+                  className="summary-card__image"
+                  style={{
+                    backgroundImage: `linear-gradient(120deg, rgba(184, 156, 78, 0.18), rgba(43, 42, 40, 0.24)), url("${booking.image}")`,
+                  }}
+                />
               </div>
 
               <div className="summary-card__content">
-                <span className="summary-card__badge">{booking.hotel}</span>
+                <div className="summary-card__topline">
+                  <span className="summary-card__badge">{booking.hotel}</span>
+                  <Link
+                    className="summary-card__change"
+                    to={`/stays?${backToStays.toString()}`}
+                  >
+                    Change stay
+                  </Link>
+                </div>
                 <h2 className="summary-card__title">{booking.title}</h2>
                 <dl className="summary-card__details">
                   <div className="detail">

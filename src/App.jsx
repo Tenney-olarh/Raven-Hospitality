@@ -18,6 +18,7 @@ const Drink = lazy(() => import("./Pages/Drink"));
 const Spa = lazy(() => import("./Pages/Spa"));
 const Activities = lazy(() => import("./Pages/Activities"));
 const Housekeeping = lazy(() => import("./Pages/Housekeeping"));
+const Stays = lazy(() => import("./Pages/Stays"));
 
 // Load analytics after the first interaction window so it never blocks LCP/INP.
 const SpeedInsights = lazy(() =>
@@ -47,6 +48,7 @@ function App() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/otp" element={<Otp />} />
           <Route path="/home" element={<Home />} />
+          <Route path="/stays" element={<Stays />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/services" element={<ServiceLayout />}>
             <Route index element={<Navigate to="food" replace />} />

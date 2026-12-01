@@ -384,6 +384,31 @@
   padding: 1.6rem 1.6rem 1.8rem;
 }
 
+.summary-card__topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.summary-card__topline .summary-card__badge {
+  margin-bottom: 0;
+}
+
+.summary-card__change {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.summary-card__change:hover {
+  color: var(--text);
+}
+
 .summary-card__badge {
   display: inline-block;
   margin-bottom: 0.75rem;

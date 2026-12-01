@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom"
 import "./CuratedStays.css"
 
 function CuratedStays() {
@@ -7,19 +8,22 @@ function CuratedStays() {
       title: "The Eko Royal Suite",
       desc: "Ocean view, private balcony, and 24-hour dedicated butler service.",
       price: "₦245,000",
-      img: "/stay-royal.webp"
+      img: "/stay-royal.webp",
+      destination: "Lagos, Nigeria"
     },
     {
       title: "Heritage Loft",
       desc: "Industrial aesthetics meets African craft. Perfect for creative retreats.",
       price: "₦180,000",
-      img: "/stay-loft.webp"
+      img: "/stay-loft.webp",
+      destination: "Lagos, Nigeria"
     },
     {
       title: "Savanna Presidential",
       desc: "Expansive living space with floor-to-ceiling windows and premium bar.",
       price: "₦310,000",
-      img: "/stay-savanna.webp"
+      img: "/stay-savanna.webp",
+      destination: "Abuja, Nigeria"
     }
   ]
 
@@ -50,7 +54,12 @@ function CuratedStays() {
 
               <div className="stay-bottom">
                 <span className="price">{stay.price} / night</span>
-                <button>BOOK THIS ROOM →</button>
+                <Link
+                  className="stay-card__cta"
+                  to={`/stays?${new URLSearchParams({ destination: stay.destination }).toString()}`}
+                >
+                  BOOK THIS ROOM →
+                </Link>
               </div>
             </div>
 

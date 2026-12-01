@@ -1,9 +1,11 @@
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useLocation } from "react-router-dom"
 import logo from "../../assets/logo.svg"
 import "./Navbar.css"
 function Navbar (){
     const [menuOpen, setMenuOpen] = useState(false);
+    const { pathname } = useLocation();
+    const isLanding = pathname === "/";
 
     const closeMenu = () => setMenuOpen(false);
 
@@ -15,19 +17,19 @@ function Navbar (){
             </Link>
            </div>
            <ul className={`nav-links ${menuOpen ? "open" : ""}`}>
-            <li><a href="#about" onClick={closeMenu}>About</a></li>
-            <li><a href="#stays" onClick={closeMenu}>Stays</a></li>
-            <li><a href="#why-raven" onClick={closeMenu}>Why Raven</a></li>
+            <li><a href={isLanding ? "#about" : "/#about"} onClick={closeMenu}>About</a></li>
+            <li><a href={isLanding ? "#stays" : "/#stays"} onClick={closeMenu}>Stays</a></li>
+            <li><a href={isLanding ? "#why-raven" : "/#why-raven"} onClick={closeMenu}>Why Raven</a></li>
             <li className="mobile-action">
                 <Link to="/login" className="signin" onClick={closeMenu}>Sign In</Link>
             </li>
             <li className="mobile-action">
-                <Link to="/payment" onClick={closeMenu}><button className="book-btn">Book Now</button></Link>
+                <Link to="/stays" onClick={closeMenu}><button className="book-btn">Book Now</button></Link>
             </li>
            </ul>
            <div className="nav-action">
             <Link to= "/login" className="signin">Sign In</Link>
-            <Link to= "/payment"><button className="book-btn">Book Now</button></Link>
+            <Link to= "/stays"><button className="book-btn">Book Now</button></Link>
            </div>
            <button
             className={`hamburger ${menuOpen ? "active" : ""}`}
