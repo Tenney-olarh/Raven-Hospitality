@@ -74,3 +74,14 @@ export const supabase = isSupabaseConfigured
       },
     })
   : null;
+
+// Attaches bookings made before sign-in to the authenticated account.
+// Best-effort: this must never block or fail the sign-in flow.
+export async function linkMyBookings() {
+  if (!supabase) return;
+  try {
+    await supabase.rpc("link_my_bookings");
+  } catch {
+    // Ignore linking failures; the user is still signed in.
+  }
+}

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import logo from "../../assets/logo.svg";
-import { isSupabaseConfigured, supabase } from "../../lib/supabase";
+import { isSupabaseConfigured, linkMyBookings, supabase } from "../../lib/supabase";
 import { getAppUrl } from "../../lib/site-url";
 import { getAuthErrorMessage, isValidEmail } from "../../utils/auth";
 import {
@@ -124,7 +124,7 @@ function Signup() {
       }
 
       if (data.session) {
-        await supabase.rpc("link_my_bookings").catch(() => {});
+        await linkMyBookings();
         navigate(redirectTo, { replace: true });
         return;
       }

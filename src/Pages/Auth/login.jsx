@@ -4,6 +4,7 @@ import { FiEye, FiEyeOff } from "react-icons/fi";
 import logo from "../../assets/logo.svg";
 import {
   isSupabaseConfigured,
+  linkMyBookings,
   setRememberSession,
   supabase,
 } from "../../lib/supabase";
@@ -105,7 +106,7 @@ function Login() {
         return;
       }
 
-      await supabase.rpc("link_my_bookings").catch(() => {});
+      await linkMyBookings();
 
       navigate(redirectTo, { replace: true });
     } catch (error) {

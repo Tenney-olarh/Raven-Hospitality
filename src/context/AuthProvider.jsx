@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AuthContext } from "./auth-context";
-import { supabase } from "../lib/supabase";
+import { linkMyBookings, supabase } from "../lib/supabase";
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
@@ -18,7 +18,7 @@ export function AuthProvider({ children }) {
       setSession(data.session ?? null);
       setLoading(false);
       if (data.session) {
-        supabase.rpc("link_my_bookings").catch(() => {});
+        linkMyBookings();
       }
     });
 
@@ -29,7 +29,7 @@ export function AuthProvider({ children }) {
       setSession(nextSession ?? null);
       setLoading(false);
       if (event === "SIGNED_IN" && nextSession) {
-        supabase.rpc("link_my_bookings").catch(() => {});
+        linkMyBookings();
       }
     });
 
