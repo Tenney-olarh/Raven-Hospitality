@@ -74,7 +74,8 @@
   color: #6b6560;
 }
 
-.stay-field input {
+.stay-field input,
+.stay-field select {
   width: 100%;
   min-width: 0;
   padding: 0.78rem 0.85rem;
@@ -88,7 +89,12 @@
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.stay-field input:focus {
+.stay-field select {
+  cursor: pointer;
+}
+
+.stay-field input:focus,
+.stay-field select:focus {
   border-color: rgba(184, 156, 78, 0.8);
   box-shadow: 0 0 0 4px rgba(184, 156, 78, 0.14);
 }

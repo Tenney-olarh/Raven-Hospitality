@@ -3,6 +3,7 @@ import { FaHome, FaKey, FaHeadset, FaCrown, FaStar } from "react-icons/fa"
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { addDays, buildSearchParams, todayISO } from "../../utils/booking"
+import { destinationGroups } from "../../data/stays"
 
 function Hero(){
 
@@ -114,13 +115,25 @@ function Hero(){
 
               <div>
                 <label htmlFor="destination">DESTINATION</label>
-                <input
+                <select
                   id="destination"
-                  type="text"
                   name="destination"
                   value={form.destination}
                   onChange={handleChange}
-                />
+                >
+                  {destinationGroups.map((group) => (
+                    <optgroup key={group.country} label={group.country}>
+                      {group.cities.map((city) => {
+                        const value = `${city}, ${group.country}`
+                        return (
+                          <option key={value} value={value}>
+                            {city}
+                          </option>
+                        )
+                      })}
+                    </optgroup>
+                  ))}
+                </select>
               </div>
 
               <div

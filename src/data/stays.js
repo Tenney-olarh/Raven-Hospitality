@@ -4,7 +4,7 @@ export const stays = [
     title: "The Eko Royal Suite",
     city: "Lagos",
     country: "Nigeria",
-    price: 245000,
+    price: 245,
     maxGuests: 3,
     beds: "1 king bed + sofa bed",
     size: "68 m²",
@@ -22,7 +22,7 @@ export const stays = [
     title: "Heritage Loft",
     city: "Lagos",
     country: "Nigeria",
-    price: 180000,
+    price: 180,
     maxGuests: 2,
     beds: "1 queen bed",
     size: "46 m²",
@@ -40,7 +40,7 @@ export const stays = [
     title: "Savanna Presidential",
     city: "Abuja",
     country: "Nigeria",
-    price: 310000,
+    price: 310,
     maxGuests: 4,
     beds: "2 king beds",
     size: "94 m²",
@@ -58,7 +58,7 @@ export const stays = [
     title: "Luxury King Suite",
     city: "London",
     country: "United Kingdom",
-    price: 225000,
+    price: 225,
     maxGuests: 2,
     beds: "1 king bed",
     size: "52 m²",
@@ -76,7 +76,7 @@ export const stays = [
     title: "Calabar Riverside Villa",
     city: "Calabar",
     country: "Nigeria",
-    price: 165000,
+    price: 165,
     maxGuests: 4,
     beds: "1 king bed + 2 singles",
     size: "82 m²",
@@ -94,7 +94,7 @@ export const stays = [
     title: "Port Harcourt Skyline Room",
     city: "Port Harcourt",
     country: "Nigeria",
-    price: 140000,
+    price: 140,
     maxGuests: 2,
     beds: "1 queen bed",
     size: "38 m²",
@@ -112,7 +112,7 @@ export const stays = [
     title: "Gold Coast Ocean Suite",
     city: "Accra",
     country: "Ghana",
-    price: 260000,
+    price: 260,
     maxGuests: 3,
     beds: "1 king bed + day bed",
     size: "72 m²",
@@ -130,7 +130,7 @@ export const stays = [
     title: "Obudu Hills Family Lodge",
     city: "Obudu",
     country: "Nigeria",
-    price: 210000,
+    price: 210,
     maxGuests: 6,
     beds: "3 bedrooms",
     size: "120 m²",
@@ -144,6 +144,21 @@ export const stays = [
     keywords: ["cross river", "ranch", "mountain resort"],
   },
 ]
+
+export const destinationGroups = Object.values(
+  stays.reduce((groups, stay) => {
+    if (!groups[stay.country]) {
+      groups[stay.country] = { country: stay.country, cities: new Set() }
+    }
+    groups[stay.country].cities.add(stay.city)
+    return groups
+  }, {})
+)
+  .map(({ country, cities }) => ({
+    country,
+    cities: [...cities].sort((a, b) => a.localeCompare(b)),
+  }))
+  .sort((a, b) => a.country.localeCompare(b.country))
 
 export function getStayById(id) {
   return stays.find((stay) => stay.id === id)

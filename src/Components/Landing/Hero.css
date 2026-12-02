@@ -97,7 +97,8 @@
 .booking-fields p{
     font-size: 13px;
 }
-.booking-fields input {
+.booking-fields input,
+.booking-fields select {
     width: 100%;
     box-sizing: border-box;
     border: none;
@@ -105,6 +106,10 @@
     background: transparent;
     font-size: 13px;
     margin-top: 4px;
+}
+.booking-fields select {
+    cursor: pointer;
+    appearance: auto;
 }
 .date-field{
     position: relative;

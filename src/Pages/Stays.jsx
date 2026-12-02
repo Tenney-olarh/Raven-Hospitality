@@ -12,7 +12,7 @@ import {
 import Navbar from "../Components/Landing/Navbar"
 import Footer from "../Components/Footer/Footer"
 import BookingSteps from "../Components/BookingSteps"
-import { searchStays, stays } from "../data/stays"
+import { searchStays, stays, destinationGroups } from "../data/stays"
 import {
   addDays,
   buildSearchParams,
@@ -130,13 +130,33 @@ function Stays() {
               <div className="stay-search-form__fields">
                 <label className="stay-field stay-field--destination">
                   <span>Destination</span>
-                  <input
-                    type="text"
+                  <select
                     name="destination"
                     value={form.destination}
                     onChange={handleChange}
-                    placeholder="City or country"
-                  />
+                  >
+                    <option value="">All destinations</option>
+                    {form.destination &&
+                      !destinationGroups.some((group) =>
+                        group.cities.some(
+                          (city) => `${city}, ${group.country}` === form.destination
+                        )
+                      ) && (
+                        <option value={form.destination}>{form.destination}</option>
+                      )}
+                    {destinationGroups.map((group) => (
+                      <optgroup key={group.country} label={group.country}>
+                        {group.cities.map((city) => {
+                          const value = `${city}, ${group.country}`
+                          return (
+                            <option key={value} value={value}>
+                              {city}
+                            </option>
+                          )
+                        })}
+                      </optgroup>
+                    ))}
+                  </select>
                 </label>
 
                 <label className="stay-field">

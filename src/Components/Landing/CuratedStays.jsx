@@ -7,21 +7,21 @@ function CuratedStays() {
     {
       title: "The Eko Royal Suite",
       desc: "Ocean view, private balcony, and 24-hour dedicated butler service.",
-      price: "₦245,000",
+      price: "$245",
       img: "/stay-royal.webp",
       destination: "Lagos, Nigeria"
     },
     {
       title: "Heritage Loft",
       desc: "Industrial aesthetics meets African craft. Perfect for creative retreats.",
-      price: "₦180,000",
+      price: "$180",
       img: "/stay-loft.webp",
       destination: "Lagos, Nigeria"
     },
     {
       title: "Savanna Presidential",
       desc: "Expansive living space with floor-to-ceiling windows and premium bar.",
-      price: "₦310,000",
+      price: "$310",
       img: "/stay-savanna.webp",
       destination: "Abuja, Nigeria"
     }
