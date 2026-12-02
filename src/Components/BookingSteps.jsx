@@ -1,6 +1,6 @@
 import "./BookingSteps.css"
 
-const steps = ["Search stays", "Choose a stay", "Checkout"]
+const steps = ["Search stays", "Choose a stay", "Guest details", "Payment"]
 
 export default function BookingSteps({ current = 2 }) {
   return (

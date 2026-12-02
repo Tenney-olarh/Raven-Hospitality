@@ -17,14 +17,20 @@ export function AuthProvider({ children }) {
       if (!active) return;
       setSession(data.session ?? null);
       setLoading(false);
+      if (data.session) {
+        supabase.rpc("link_my_bookings").catch(() => {});
+      }
     });
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
       setSession(nextSession ?? null);
       setLoading(false);
+      if (event === "SIGNED_IN" && nextSession) {
+        supabase.rpc("link_my_bookings").catch(() => {});
+      }
     });
 
     return () => {

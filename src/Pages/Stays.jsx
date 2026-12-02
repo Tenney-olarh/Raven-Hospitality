@@ -103,7 +103,7 @@ function Stays() {
   const bookStay = (stay) => {
     const params = buildSearchParams({ checkIn, checkOut, guests })
     params.set("stay", stay.id)
-    navigate(`/payment?${params.toString()}`)
+    navigate(`/booking/details?${params.toString()}`)
   }
 
   const showAllStays = () => {
@@ -208,7 +208,7 @@ function Stays() {
           <section className="stay-results__list" aria-labelledby="stay-results-title">
             <header className="stay-results__header">
               <div>
-                <p className="stay-results__eyebrow">Step 2 of 3</p>
+                <p className="stay-results__eyebrow">Step 2 of 4</p>
                 <h2 id="stay-results-title">
                   {destination ? `Stays in ${destination}` : "Available stays"}
                 </h2>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import logo from "../../assets/logo.svg";
 import { isSupabaseConfigured, supabase } from "../../lib/supabase";
@@ -14,6 +14,7 @@ import "../../Styles/auth-forms.css";
 function Signup() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const from = location.state?.from;
   const redirectTo =
     from && !["/login", "/signup"].includes(from.pathname)
@@ -21,7 +22,7 @@ function Signup() {
       : "/home";
   const [form, setForm] = useState({
     name: "",
-    email: "",
+    email: searchParams.get("email") || "",
     password: "",
     confirmPassword: "",
   });
@@ -122,6 +123,7 @@ function Signup() {
       }
 
       if (data.session) {
+        await supabase.rpc("link_my_bookings").catch(() => {});
         navigate(redirectTo, { replace: true });
         return;
       }

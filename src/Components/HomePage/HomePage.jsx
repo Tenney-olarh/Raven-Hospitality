@@ -8,28 +8,51 @@ import Footer from "../Footer/Footer";
 import { useState, useEffect } from "react";
 import { fetchUserData } from "../../data/mockAPI";
 import { useAuth } from "../../context/auth-context";
-
-//this will later be modified to directly pull from the API
-
-const hotelName = "RAVENS LONDON CENTRAL";
-const roomType = "Luxury King Suite";
-const userCheckinDate = "Oct 24, 2024";
-const userCheckoutDate = "Oct 27, 2024";
-
-/////////////////////////////////////////////
+import { supabase } from "../../lib/supabase";
+import { formatDate } from "../../utils/booking";
 
 function HomePage() {
   const { user } = useAuth();
   const [profile, setProfile] = useState(null);
+  const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-useEffect(() => {
-  fetchUserData()
-    .then((data) => setProfile(data))
-    .catch((err) => setError(err.message))
-    .finally(() => setLoading(false));
-}, []);
+  useEffect(() => {
+    let active = true;
+
+    async function load() {
+      try {
+        const [profileData, bookingsResult] = await Promise.all([
+          fetchUserData(),
+          supabase
+            ? supabase
+                .from("bookings")
+                .select("*")
+                .order("check_in", { ascending: false })
+            : Promise.resolve({ data: [], error: null }),
+        ]);
+
+        if (!active) return;
+        setProfile(profileData);
+        if (bookingsResult.error) {
+          console.warn("Could not load bookings", bookingsResult.error);
+          setBookings([]);
+        } else {
+          setBookings(bookingsResult.data ?? []);
+        }
+      } catch (err) {
+        if (active) setError(err.message);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (loading)
     return (
@@ -53,16 +76,36 @@ useEffect(() => {
     ? metaName.split(/\s+/)[0]
     : user?.email?.split("@")[0] || profile.firstName;
 
-  const menu =[
-    {id:1,name:"Food", path:"/services/food"},
-    {id:2,name:"Drinks", path:"/services/drinks"},
-    {id:3,name:"Spa", path:"/services/spa"},
-    {id:4,name:"Housekeeping", path:"/services/housekeeping"},
-    {id:5,name:"Activities", path:"/services/activities"},
-  ]
+  const upcomingBooking = bookings.find((b) => b.payment_status === "confirmed") ?? bookings[0];
+  const statusBooking = upcomingBooking
+    ? {
+        hotelName: `Raven ${upcomingBooking.stay_city}`,
+        roomType: upcomingBooking.stay_title,
+        confirmationID: upcomingBooking.confirmation_code,
+        userCheckinDate: formatDate(upcomingBooking.check_in),
+        userCheckoutDate: formatDate(upcomingBooking.check_out),
+        image: upcomingBooking.stay_image,
+      }
+    : {
+        hotelName: "RAVENS LONDON CENTRAL",
+        roomType: "No stay booked yet",
+        confirmationID: "—",
+        userCheckinDate: "—",
+        userCheckoutDate: "—",
+        image: "/room1.webp",
+      };
+
+  const menu = [
+    { id: 1, name: "Food", path: "/services/food" },
+    { id: 2, name: "Drinks", path: "/services/drinks" },
+    { id: 3, name: "Spa", path: "/services/spa" },
+    { id: 4, name: "Housekeeping", path: "/services/housekeeping" },
+    { id: 5, name: "Activities", path: "/services/activities" },
+  ];
+
   return (
     <div className="dashboard">
-      <Navbar menu={menu  } />
+      <Navbar menu={menu} />
       <main>
         <Hero userName={firstName} actions={homeActions} />
         <Status
@@ -71,11 +114,12 @@ useEffect(() => {
           remainingPoints={profile.remainingPoint}
           tier={profile.tier}
           nextTier={profile.nextTier}
-          hotelName={hotelName}
-          roomType={roomType}
-          confirmationID={profile.confirmationID}
-          userCheckinDate={userCheckinDate}
-          userCheckoutDate={userCheckoutDate}
+          hotelName={statusBooking.hotelName}
+          roomType={statusBooking.roomType}
+          confirmationID={statusBooking.confirmationID}
+          userCheckinDate={statusBooking.userCheckinDate}
+          userCheckoutDate={statusBooking.userCheckoutDate}
+          image={statusBooking.image}
         />
         <Offer offers={offerItems} />
       </main>

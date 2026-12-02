@@ -9,6 +9,7 @@ function Status({
   confirmationID,
   userCheckinDate,
   userCheckoutDate,
+  image = "/room1.webp",
 }) {
   return (
     <section className="status">
@@ -18,7 +19,7 @@ function Status({
         <div className="event">
           <div className="event__img">
             <img
-              src="/room1.webp"
+              src={image}
               alt="Hotel Room"
               width="512"
               height="512"
