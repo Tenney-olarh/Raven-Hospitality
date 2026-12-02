@@ -2,6 +2,7 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  row-gap: 0.85rem;
   list-style: none;
   margin: 0 0 1.75rem;
   padding: 0;
@@ -63,14 +64,20 @@
 
 @media (max-width: 520px) {
   .booking-steps {
-    gap: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
   }
 
   .booking-steps__item {
     font-size: 0.72rem;
   }
 
+  .booking-steps__label {
+    line-height: 1.2;
+  }
+
   .booking-steps__item:not(:last-child)::after {
-    width: 14px;
+    display: none;
   }
 }
