@@ -11,6 +11,8 @@ const Home = lazy(() => import("./Pages/Home"));
 const Payment = lazy(() => import("./Pages/Payment"));
 const Login = lazy(() => import("./Pages/Auth/login"));
 const Signup = lazy(() => import("./Pages/Auth/signup"));
+const ForgotPassword = lazy(() => import("./Pages/Auth/forgot-password"));
+const ResetPassword = lazy(() => import("./Pages/Auth/reset-password"));
 const Otp = lazy(() => import("./Pages/Auth/otp"));
 const ServiceLayout = lazy(() => import("./Pages/Service/ServiceLayout"));
 const Food = lazy(() => import("./Pages/Food"));
@@ -46,6 +48,8 @@ function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/otp" element={<Otp />} />
           <Route path="/home" element={<Home />} />
           <Route path="/stays" element={<Stays />} />
