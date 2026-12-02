@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import logo from "../../assets/logo.svg";
 import { isSupabaseConfigured, supabase } from "../../lib/supabase";
+import { getAppUrl } from "../../lib/site-url";
 import { getAuthErrorMessage, isValidEmail } from "../../utils/auth";
 import "../../Styles/Login.css";
 import "../../Styles/auth-forms.css";
@@ -54,7 +55,7 @@ function ForgotPassword() {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(
         email.trim(),
         {
-          redirectTo: `${window.location.origin}/reset-password`,
+          redirectTo: getAppUrl("/reset-password"),
         }
       );
 

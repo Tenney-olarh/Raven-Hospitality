@@ -141,7 +141,9 @@ Deno.serve(async (req) => {
     const checkOut = String(body.checkOut ?? "");
     const guests = Math.max(1, Number(body.guests) || 0);
     const paymentMethod = String(body.paymentMethod ?? "card");
-    const appUrl = String(body.appUrl ?? Deno.env.get("APP_URL") ?? "http://localhost:5173").replace(/\/$/, "");
+    const appUrl = String(
+      body.appUrl ?? Deno.env.get("APP_URL") ?? "https://raven-v2.vercel.app",
+    ).replace(/\/$/, "");
 
     if (guestName.length < 2) return json({ error: "Guest name is required." }, 400);
     if (!isEmail(guestEmail)) return json({ error: "A valid email is required." }, 400);

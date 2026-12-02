@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import logo from "../../assets/logo.svg";
 import { isSupabaseConfigured, supabase } from "../../lib/supabase";
+import { getAppUrl } from "../../lib/site-url";
 import { getAuthErrorMessage, isValidEmail } from "../../utils/auth";
 import {
   getPasswordScore,
@@ -113,7 +114,7 @@ function Signup() {
         password: form.password,
         options: {
           data: { full_name: form.name.trim() },
-          emailRedirectTo: `${window.location.origin}/login`,
+          emailRedirectTo: getAppUrl("/login"),
         },
       });
 
@@ -146,7 +147,7 @@ function Signup() {
       const { error } = await supabase.auth.resend({
         type: "signup",
         email: successEmail,
-        options: { emailRedirectTo: `${window.location.origin}/login` },
+        options: { emailRedirectTo: getAppUrl("/login") },
       });
 
       setResendStatus(

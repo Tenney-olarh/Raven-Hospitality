@@ -14,6 +14,7 @@ import {
   todayISO,
 } from "../utils/booking.js";
 import { isSupabaseConfigured, supabase } from "../lib/supabase.js";
+import { getAppUrl } from "../lib/site-url.js";
 import { useAuth } from "../context/auth-context.js";
 import "../Styles/payment.css";
 import logo from "../assets/logo.svg";
@@ -135,7 +136,7 @@ export default function Payment() {
           checkOut,
           guests: guestCount,
           paymentMethod: method,
-          appUrl: window.location.origin,
+          appUrl: getAppUrl(),
         },
       });
 

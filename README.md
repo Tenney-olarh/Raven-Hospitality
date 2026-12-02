@@ -1,3 +1,22 @@
+# Raven Hospitality
+
+## Auth and email link URLs
+
+The hosted Supabase project must use the public site URL in **Authentication →
+URL Configuration**:
+
+- Site URL: `https://raven-v2.vercel.app`
+- Redirect URLs: `https://raven-v2.vercel.app/**`,
+  `http://localhost:5173/**`, `http://127.0.0.1:5173/**`
+
+The local `supabase/config.jsonc` mirrors these values, but changing that file
+does not update the hosted project. Set the dashboard values as well, otherwise
+confirmation and password-reset emails will keep redirecting to localhost.
+
+Production email links use `VITE_SITE_URL` when it is set and otherwise use the
+origin the user is browsing. The `create-booking` Edge Function also accepts an
+`APP_URL` secret/fallback so booking emails never send a localhost link.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
