@@ -17,3 +17,15 @@ html{
 section{
   scroll-margin-top: 90px;
 }
+:root {
+  color-scheme: only light;
+}
+
+html {
+  color-scheme: only light;
+}
+
+body {
+  background-color: #ffffff;
+  color: #171717;
+}
