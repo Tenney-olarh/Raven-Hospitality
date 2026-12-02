@@ -17,6 +17,15 @@ Production email links use `VITE_SITE_URL` when it is set and otherwise use the
 origin the user is browsing. The `create-booking` Edge Function also accepts an
 `APP_URL` secret/fallback so booking emails never send a localhost link.
 
+## Supabase auth email delivery
+
+The built-in Supabase email sender is for testing only: it is limited to about
+two messages per hour and only delivers to project team addresses. For real
+signups, configure a custom SMTP provider under **Authentication → SMTP
+Settings** and then raise the email rate limit under **Authentication → Rate
+Limits**. For example, Resend uses `smtp.resend.com`, port `465`, username
+`resend`, and a verified domain as the sender.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.

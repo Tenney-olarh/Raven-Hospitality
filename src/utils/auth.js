@@ -41,10 +41,20 @@ export function getAuthErrorMessage(
 
   if (
     code === "over_email_send_rate_limit" ||
+    /email rate limit exceeded|email sending rate limit/i.test(message)
+  ) {
+    return "Too many confirmation emails were requested. Please wait up to an hour before trying again.";
+  }
+
+  if (
     code === "over_request_rate_limit" ||
     /too many requests|rate limit/i.test(message)
   ) {
     return "Too many attempts. Please wait a minute and try again.";
+  }
+
+  if (/email address not authorized/i.test(message)) {
+    return "We couldn't send the confirmation email to that address. Please contact support.";
   }
 
   if (/failed to fetch|network ?error/i.test(message)) {
