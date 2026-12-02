@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FiEye, FiEyeOff } from "react-icons/fi";
 import logo from "../../assets/logo.svg";
 import {
@@ -13,6 +13,12 @@ import "../../Styles/auth-forms.css";
 
 function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from;
+  const redirectTo =
+    from && !["/login", "/signup"].includes(from.pathname)
+      ? `${from.pathname}${from.search ?? ""}${from.hash ?? ""}`
+      : "/home";
   const [form, setForm] = useState({
     email: "",
     password: "",
@@ -29,14 +35,14 @@ function Login() {
     let active = true;
     supabase.auth.getSession().then(({ data }) => {
       if (active && data.session) {
-        navigate("/home", { replace: true });
+        navigate(redirectTo, { replace: true });
       }
     });
 
     return () => {
       active = false;
     };
-  }, [navigate]);
+  }, [navigate, redirectTo]);
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
@@ -98,7 +104,7 @@ function Login() {
         return;
       }
 
-      navigate("/home", { replace: true });
+      navigate(redirectTo, { replace: true });
     } catch (error) {
       setFormError(getAuthErrorMessage(error));
     } finally {

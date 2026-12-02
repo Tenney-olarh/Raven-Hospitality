@@ -1,0 +1,33 @@
+.auth-loading {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: var(--navbar-bg-color);
+  color: var(--black-60);
+  font-family: var(--font2);
+  font-size: 0.9rem;
+}
+
+.auth-loading__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(201, 162, 77, 0.3);
+  border-top-color: #c9a24d;
+  border-radius: 50%;
+  animation: auth-loading-spin 0.7s linear infinite;
+}
+
+@keyframes auth-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-loading__spinner {
+    animation-duration: 1.6s;
+  }
+}

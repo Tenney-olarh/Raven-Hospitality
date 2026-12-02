@@ -7,6 +7,7 @@ import Hero from "./Hero";
 import Footer from "../Footer/Footer";
 import { useState, useEffect } from "react";
 import { fetchUserData } from "../../data/mockAPI";
+import { useAuth } from "../../context/auth-context";
 
 //this will later be modified to directly pull from the API
 
@@ -18,17 +19,17 @@ const userCheckoutDate = "Oct 27, 2024";
 /////////////////////////////////////////////
 
 function HomePage() {
-  const [user, setUser] = useState(null);
+  const { user } = useAuth();
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
 useEffect(() => {
   fetchUserData()
-    .then((data) => setUser(data))
+    .then((data) => setProfile(data))
     .catch((err) => setError(err.message))
     .finally(() => setLoading(false));
-}, []); 
-  console.log(user);
+}, []);
 
   if (loading)
     return (
@@ -45,6 +46,13 @@ useEffect(() => {
       </p>
     );
   if (error) return <p>{error}</p>;
+
+  const metaName = user?.user_metadata?.full_name?.trim();
+  const fullName = metaName || user?.email || profile.fullName;
+  const firstName = metaName
+    ? metaName.split(/\s+/)[0]
+    : user?.email?.split("@")[0] || profile.firstName;
+
   const menu =[
     {id:1,name:"Food", path:"/services/food"},
     {id:2,name:"Drinks", path:"/services/drinks"},
@@ -56,16 +64,16 @@ useEffect(() => {
     <div className="dashboard">
       <Navbar menu={menu  } />
       <main>
-        <Hero userName={user.firstName} actions={homeActions} />
+        <Hero userName={firstName} actions={homeActions} />
         <Status
-          userFullName={user.fullName}
-          pointCount={user.point}
-          remainingPoints={user.remainingPoint}
-          tier={user.tier}
-          nextTier={user.nextTier}
+          userFullName={fullName}
+          pointCount={profile.point}
+          remainingPoints={profile.remainingPoint}
+          tier={profile.tier}
+          nextTier={profile.nextTier}
           hotelName={hotelName}
           roomType={roomType}
-          confirmationID={user.confirmationID}
+          confirmationID={profile.confirmationID}
           userCheckinDate={userCheckinDate}
           userCheckoutDate={userCheckoutDate}
         />

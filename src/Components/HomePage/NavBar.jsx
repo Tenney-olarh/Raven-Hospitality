@@ -1,11 +1,51 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
-import { FiBell, FiMenu, FiX } from "react-icons/fi";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { FiBell, FiLogOut, FiMenu, FiX } from "react-icons/fi";
+import { useAuth } from "../../context/auth-context";
 
 function Navbar({ menu }) {
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const userMenuRef = useRef(null);
 
   const closeMenu = () => setIsOpen(false);
+
+  const fullName =
+    user?.user_metadata?.full_name?.trim() ||
+    user?.email?.split("@")[0] ||
+    "Guest";
+
+  useEffect(() => {
+    if (!isUserMenuOpen) return undefined;
+
+    const handleClickOutside = (event) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setIsUserMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsUserMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isUserMenuOpen]);
+
+  const handleSignOut = async () => {
+    setIsUserMenuOpen(false);
+    await signOut();
+    navigate("/login", { replace: true });
+  };
 
   return (
     <nav className={`navs ${isOpen ? "navs--open" : ""}`}>
@@ -27,23 +67,57 @@ function Navbar({ menu }) {
         </ul>
 
         {/* Notification */}
-        <button className="nav__notification" aria-label="Notifications">
+        <button
+          type="button"
+          className="nav__notification"
+          aria-label="Notifications"
+        >
           <FiBell />
         </button>
 
-        {/* Avatar */}
-        <div className="nav__avatar-wrapper">
-          <img
-            src="/avatar-homepage.webp"
-            alt="Profile Image"
-            className="nav__avatar"
-            width="80"
-            height="80"
-          />
+        {/* Account menu */}
+        <div className="nav__user" ref={userMenuRef}>
+          <button
+            type="button"
+            className="nav__avatar-button"
+            aria-haspopup="menu"
+            aria-expanded={isUserMenuOpen}
+            aria-label="Open account menu"
+            onClick={() => setIsUserMenuOpen((open) => !open)}
+          >
+            <img
+              src="/avatar-homepage.webp"
+              alt=""
+              className="nav__avatar"
+              width="80"
+              height="80"
+            />
+          </button>
+
+          {isUserMenuOpen && (
+            <div className="nav__user-menu" role="menu">
+              <div className="nav__user-details">
+                <p className="nav__user-name">{fullName}</p>
+                {user?.email && (
+                  <p className="nav__user-email">{user.email}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                className="nav__signout"
+                role="menuitem"
+                onClick={handleSignOut}
+              >
+                <FiLogOut aria-hidden="true" />
+                Sign out
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Mobile menu toggle */}
         <button
+          type="button"
           className="nav__toggle"
           aria-label="Toggle navigation"
           aria-expanded={isOpen}

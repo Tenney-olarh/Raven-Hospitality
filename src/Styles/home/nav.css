@@ -128,13 +128,31 @@
   color: #C9A24D;
 }
 
-.nav__avatar-wrapper {
+.nav__user {
+  position: relative;
+}
+
+.nav__avatar-button {
+  display: block;
   width: 40px;
   height: 40px;
+  padding: 0;
+  border: 1px solid var(--color1);
   border-radius: 50%;
   overflow: hidden;
+  background: none;
   cursor: pointer;
-  border: 1px solid var(--color1);
+  transition: box-shadow 0.2s ease;
+}
+
+.nav__avatar-button:hover,
+.nav__avatar-button[aria-expanded="true"] {
+  box-shadow: 0 0 0 3px rgba(201, 162, 77, 0.25);
+}
+
+.nav__avatar-button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(201, 162, 77, 0.5);
 }
 
 .nav__avatar {
@@ -142,6 +160,68 @@
   height: 100%;
   object-fit: cover;
   object-position: top;
+}
+
+.nav__user-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 200;
+  width: 230px;
+  padding: 8px;
+  border: 1px solid var(--black-50);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+  font-family: var(--font2);
+}
+
+.nav__user-details {
+  margin-bottom: 6px;
+  padding: 10px 12px 12px;
+  border-bottom: 1px solid var(--black-50);
+  text-align: left;
+}
+
+.nav__user-name {
+  color: var(--black-100);
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.nav__user-email {
+  margin-top: 2px;
+  color: var(--black-60);
+  font-size: 0.76rem;
+  overflow-wrap: anywhere;
+}
+
+.nav__signout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #b4453a;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.nav__signout:hover {
+  background: rgba(180, 69, 58, 0.08);
+}
+
+.nav__signout svg {
+  font-size: 1.05rem;
 }
 
 /* Smooth scrolling */
@@ -238,7 +318,7 @@ html {
     font-size: 22px;
   }
 
-  .nav__avatar-wrapper {
+  .nav__avatar-button {
     width: 34px;
     height: 34px;
   }

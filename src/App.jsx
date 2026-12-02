@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import Landing from "./Pages/Landing";
+import RequireAuth from "./Components/Auth/RequireAuth";
 import "./Styles/global.css";
 import "./Styles/variable.css";
 import "./Styles/footer.css";
@@ -51,7 +52,9 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/otp" element={<Otp />} />
-          <Route path="/home" element={<Home />} />
+          <Route element={<RequireAuth />}>
+            <Route path="/home" element={<Home />} />
+          </Route>
           <Route path="/stays" element={<Stays />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/services" element={<ServiceLayout />}>
