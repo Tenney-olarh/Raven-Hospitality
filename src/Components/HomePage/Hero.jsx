@@ -1,11 +1,13 @@
-function Hero({ userName, actions, onAction }) {
+function Hero({ userName, location, actions, onAction }) {
+  const subtitle = location
+    ? `Your sanctuary in the heart of ${location} awaits your arrival.`
+    : "Your next sanctuary awaits your arrival.";
+
   return (
     <section className="hero">
       <div>
         <h1 className="hero__heading">Welcome back, {userName}</h1>
-        <p className="hero__desc">
-          Your sanctuary in the heart of London awaits your arrival.
-        </p>
+        <p className="hero__desc">{subtitle}</p>
       </div>
 
       <div className="hero__buttons">

@@ -156,7 +156,12 @@ function HomePage() {
     <div className="dashboard">
       <Navbar menu={menu} />
       <main>
-        <Hero userName={firstName} actions={homeActions} onAction={handleAction} />
+        <Hero
+          userName={firstName}
+          location={activeBooking?.stay_city}
+          actions={homeActions}
+          onAction={handleAction}
+        />
         <Status
           userFullName={fullName}
           pointCount={profile.point}
