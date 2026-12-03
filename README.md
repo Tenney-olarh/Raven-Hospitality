@@ -5,8 +5,8 @@
 The hosted Supabase project must use the public site URL in **Authentication →
 URL Configuration**:
 
-- Site URL: `https://raven-hospitlity.vercel.app`
-- Redirect URLs: `https://raven-hospitlity.vercel.app/**`,
+- Site URL: `https://raven-hospitality.vercel.app`
+- Redirect URLs: `https://raven-hospitality.vercel.app/**`,
   `http://localhost:5173/**`, `http://127.0.0.1:5173/**`
 
 The local `supabase/config.jsonc` mirrors these values, but changing that file

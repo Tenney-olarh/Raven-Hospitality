@@ -7,7 +7,7 @@ export default defineConfig({
     open: true,
     proxy: {
       '/api': {
-        target: 'https://raven-hospitlity.vercel.app',
+        target: 'https://raven-hospitality.vercel.app',
         changeOrigin: true,
         secure: true,
         // optional: keep /api path as-is

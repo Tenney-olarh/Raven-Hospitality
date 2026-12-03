@@ -4,7 +4,7 @@
   // https://supabase.com/docs/guides/local-development/cli/config
   // A string used to distinguish different Supabase projects on the same host. Defaults to the
   // working directory name when running `supabase init`.
-  "project_id": "Raven-Hospitlity",
+  "project_id": "Raven-Hospitality",
 
   "api": {
     "enabled": true,
@@ -186,12 +186,12 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "https://raven-hospitlity.vercel.app",
+    "site_url": "https://raven-hospitality.vercel.app",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
     "additional_redirect_urls": [
-      "https://raven-hospitlity.vercel.app/**",
+      "https://raven-hospitality.vercel.app/**",
       "http://localhost:5173/**",
       "http://127.0.0.1:5173/**",
       "http://localhost:3000/**",

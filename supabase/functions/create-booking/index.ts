@@ -142,7 +142,7 @@ Deno.serve(async (req) => {
     const guests = Math.max(1, Number(body.guests) || 0);
     const paymentMethod = String(body.paymentMethod ?? "card");
     const appUrl = String(
-      body.appUrl ?? Deno.env.get("APP_URL") ?? "https://raven-hospitlity.vercel.app",
+      body.appUrl ?? Deno.env.get("APP_URL") ?? "https://raven-hospitality.vercel.app",
     ).replace(/\/$/, "");
 
     if (guestName.length < 2) return json({ error: "Guest name is required." }, 400);
