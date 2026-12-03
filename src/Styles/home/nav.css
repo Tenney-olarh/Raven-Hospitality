@@ -162,6 +162,19 @@
   object-position: top;
 }
 
+.nav__avatar--initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #c9a24d;
+  color: #1c1a17;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
 .nav__user-menu {
   position: absolute;
   top: calc(100% + 12px);

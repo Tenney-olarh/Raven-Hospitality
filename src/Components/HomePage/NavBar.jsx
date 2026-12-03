@@ -8,6 +8,7 @@ function Navbar({ menu }) {
   const { user, signOut } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [failedAvatar, setFailedAvatar] = useState("");
   const userMenuRef = useRef(null);
 
   const closeMenu = () => setIsOpen(false);
@@ -16,6 +17,18 @@ function Navbar({ menu }) {
     user?.user_metadata?.full_name?.trim() ||
     user?.email?.split("@")[0] ||
     "Guest";
+
+  const avatarUrl =
+    user?.user_metadata?.avatar_url || user?.user_metadata?.picture || "";
+  const showAvatarImage = avatarUrl && failedAvatar !== avatarUrl;
+
+  const initials = fullName
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0))
+    .slice(0, 2)
+    .join("")
+    .toUpperCase() || "G";
 
   useEffect(() => {
     if (!isUserMenuOpen) return undefined;
@@ -85,13 +98,20 @@ function Navbar({ menu }) {
             aria-label="Open account menu"
             onClick={() => setIsUserMenuOpen((open) => !open)}
           >
-            <img
-              src="/avatar-homepage.webp"
-              alt=""
-              className="nav__avatar"
-              width="80"
-              height="80"
-            />
+            {showAvatarImage ? (
+              <img
+                src={avatarUrl}
+                alt=""
+                className="nav__avatar"
+                width="80"
+                height="80"
+                onError={() => setFailedAvatar(avatarUrl)}
+              />
+            ) : (
+              <span className="nav__avatar nav__avatar--initials" aria-hidden="true">
+                {initials}
+              </span>
+            )}
           </button>
 
           {isUserMenuOpen && (
