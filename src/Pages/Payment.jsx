@@ -159,6 +159,15 @@ export default function Payment() {
 
   const avatarLabel = user?.user_metadata?.full_name?.trim() || user?.email || "Guest";
 
+  const fillTestCard = () => {
+    setMethod("card");
+    setCardName(guestName || "Test Guest");
+    setCardNumber("4242 4242 4242 4242");
+    setExpiry("12/34");
+    setCvv("123");
+    setSubmitError("");
+  };
+
   return (
     <div className="app">
       <header className="topbar">
@@ -203,6 +212,20 @@ export default function Payment() {
                 <strong>Booking could not be completed.</strong> {submitError}
               </div>
             )}
+
+            <div className="demo-payment">
+              <p>
+                <strong>Demo checkout.</strong> No real payment is taken — card
+                details are simulated.
+              </p>
+              <button
+                type="button"
+                className="demo-payment__button"
+                onClick={fillTestCard}
+              >
+                Fill test card
+              </button>
+            </div>
 
             <fieldset className="payment-methods" aria-label="Payment method">
               <legend className="sr-only">Payment method</legend>

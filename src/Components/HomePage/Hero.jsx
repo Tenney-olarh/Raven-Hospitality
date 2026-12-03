@@ -1,4 +1,4 @@
-function Hero({ userName, actions }) {
+function Hero({ userName, actions, onAction }) {
   return (
     <section className="hero">
       <div>
@@ -10,7 +10,11 @@ function Hero({ userName, actions }) {
 
       <div className="hero__buttons">
         {actions.map((action) => (
-          <button key={action.id}>
+          <button
+            key={action.id}
+            type="button"
+            onClick={() => onAction?.(action)}
+          >
             <img src={action.icon} alt={action.alt} />
             <p>
               {action.text}

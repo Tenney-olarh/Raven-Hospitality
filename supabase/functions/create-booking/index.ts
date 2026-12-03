@@ -194,7 +194,15 @@ Deno.serve(async (req) => {
       return json({ error: "Could not save your booking. Please try again." }, 500);
     }
 
-    const email = await sendBookingEmail(data, appUrl);
+    // The booking is already saved at this point. Email delivery is
+    // best-effort and must never turn a successful booking into an error.
+    let email = { sent: false, reason: "Email not attempted" };
+    try {
+      email = await sendBookingEmail(data, appUrl);
+    } catch (emailError) {
+      console.error("Booking email error", emailError);
+      email = { sent: false, reason: "Email delivery failed" };
+    }
 
     return json({ booking: data, email });
   } catch (error) {

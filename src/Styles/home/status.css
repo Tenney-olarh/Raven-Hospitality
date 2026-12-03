@@ -79,6 +79,42 @@
   color: var(--dashboard-color2);
 }
 
+.event__confirmation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.event__confirmation-mask {
+  font-family: var(--font4);
+  font-size: 14px;
+  letter-spacing: 0.18em;
+  color: var(--dashboard-color2);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.event__view {
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 97, 29, 0.35);
+  background: rgba(128, 97, 29, 0.08);
+  font-family: var(--font4);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #80611d;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.event__view:hover {
+  background: #80611d;
+  color: #ffffff;
+}
+
 .event__schedule {
   display: flex;
   /* justify-content: space-between; */

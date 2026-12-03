@@ -5,18 +5,25 @@ import Offer from "./Offers";
 import Status from "./Status";
 import Hero from "./Hero";
 import Footer from "../Footer/Footer";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate } from "react-router-dom";
+import { FiHash, FiKey } from "react-icons/fi";
 import { fetchUserData } from "../../data/mockAPI";
 import { useAuth } from "../../context/auth-context";
 import { supabase } from "../../lib/supabase";
-import { formatDate } from "../../utils/booking";
+import { formatDate, todayISO } from "../../utils/booking";
+import { getDigitalKey } from "../../utils/digital-key";
+import SecureReveal, { DigitalKeyCard } from "./SecureReveal";
 
 function HomePage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [reveal, setReveal] = useState(null);
+  const closeReveal = useCallback(() => setReveal(null), []);
 
   useEffect(() => {
     let active = true;
@@ -76,15 +83,26 @@ function HomePage() {
     ? metaName.split(/\s+/)[0]
     : user?.email?.split("@")[0] || profile.firstName;
 
-  const upcomingBooking = bookings.find((b) => b.payment_status === "confirmed") ?? bookings[0];
-  const statusBooking = upcomingBooking
+  // Prefer the next confirmed stay that has not checked out yet, then fall
+  // back to the most recent confirmed booking.
+  const today = todayISO();
+  const confirmedBookings = bookings.filter(
+    (booking) => booking.payment_status === "confirmed"
+  );
+  const activeBooking =
+    confirmedBookings.find((booking) => booking.check_out >= today) ??
+    confirmedBookings[0] ??
+    bookings[0] ??
+    null;
+
+  const statusBooking = activeBooking
     ? {
-        hotelName: `Raven ${upcomingBooking.stay_city}`,
-        roomType: upcomingBooking.stay_title,
-        confirmationID: upcomingBooking.confirmation_code,
-        userCheckinDate: formatDate(upcomingBooking.check_in),
-        userCheckoutDate: formatDate(upcomingBooking.check_out),
-        image: upcomingBooking.stay_image,
+        hotelName: `Raven ${activeBooking.stay_city}`,
+        roomType: activeBooking.stay_title,
+        confirmationID: activeBooking.confirmation_code,
+        userCheckinDate: formatDate(activeBooking.check_in),
+        userCheckoutDate: formatDate(activeBooking.check_out),
+        image: activeBooking.stay_image,
       }
     : {
         hotelName: "RAVENS LONDON CENTRAL",
@@ -103,11 +121,26 @@ function HomePage() {
     { id: 5, name: "Activities", path: "/services/activities" },
   ];
 
+  const handleAction = (action) => {
+    if (action.id === 1) {
+      navigate("/stays");
+      return;
+    }
+    if (action.id === 2) {
+      setReveal("digital-key");
+      return;
+    }
+    if (action.id === 3) {
+      window.location.href =
+        "mailto:concierge@ravenhospitality.com?subject=Concierge%20request";
+    }
+  };
+
   return (
     <div className="dashboard">
       <Navbar menu={menu} />
       <main>
-        <Hero userName={firstName} actions={homeActions} />
+        <Hero userName={firstName} actions={homeActions} onAction={handleAction} />
         <Status
           userFullName={fullName}
           pointCount={profile.point}
@@ -120,10 +153,51 @@ function HomePage() {
           userCheckinDate={statusBooking.userCheckinDate}
           userCheckoutDate={statusBooking.userCheckoutDate}
           image={statusBooking.image}
+          onViewConfirmation={() => setReveal("confirmation")}
         />
         <Offer offers={offerItems} />
       </main>
       <Footer />
+
+      <SecureReveal
+        open={reveal === "confirmation"}
+        onClose={closeReveal}
+        email={user?.email}
+        icon={FiHash}
+        title="Your confirmation code"
+        description="Enter your account password to reveal the confirmation code for your current stay."
+        unavailableMessage={
+          activeBooking
+            ? null
+            : "You don't have a confirmed booking yet. Book a stay to receive a confirmation code."
+        }
+      >
+        <div className="confirmation-secret">
+          <span className="confirmation-secret__label">Confirmation code</span>
+          <strong className="confirmation-secret__value">
+            {activeBooking?.confirmation_code}
+          </strong>
+          <span className="confirmation-secret__note">
+            {activeBooking?.stay_title}
+          </span>
+        </div>
+      </SecureReveal>
+
+      <SecureReveal
+        open={reveal === "digital-key"}
+        onClose={closeReveal}
+        email={user?.email}
+        icon={FiKey}
+        title="Your digital key"
+        description="Enter your account password to see your room number and door code."
+        unavailableMessage={
+          activeBooking
+            ? null
+            : "Your digital key becomes available once you have a confirmed booking."
+        }
+      >
+        <DigitalKeyCard keyData={getDigitalKey(activeBooking)} />
+      </SecureReveal>
     </div>
   );
 }

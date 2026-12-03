@@ -10,7 +10,12 @@ function Status({
   userCheckinDate,
   userCheckoutDate,
   image = "/room1.webp",
+  onViewConfirmation,
 }) {
+  const hasConfirmation = Boolean(
+    confirmationID && confirmationID !== "—"
+  );
+
   return (
     <section className="status">
       {/* left section */}
@@ -35,7 +40,28 @@ function Status({
             </div>
             <div className="event__desc">
               <h3>{roomType}</h3>
-              <p>Confirmation #{confirmationID}</p>
+              <p className="event__confirmation">
+                <span>Confirmation #</span>
+                {hasConfirmation ? (
+                  <>
+                    <span
+                      className="event__confirmation-mask"
+                      aria-label="Confirmation code hidden"
+                    >
+                      ••••••
+                    </span>
+                    <button
+                      type="button"
+                      className="event__view"
+                      onClick={onViewConfirmation}
+                    >
+                      View
+                    </button>
+                  </>
+                ) : (
+                  <span>{confirmationID}</span>
+                )}
+              </p>
             </div>
 
             <div className="event__schedule">
