@@ -11,6 +11,7 @@ import { FiHash, FiKey } from "react-icons/fi";
 import { fetchUserData } from "../../data/mockAPI";
 import { useAuth } from "../../context/auth-context";
 import { supabase } from "../../lib/supabase";
+import { readDemoBookings } from "../../lib/demo-bookings";
 import { formatDate, todayISO } from "../../utils/booking";
 import { getDigitalKey } from "../../utils/digital-key";
 import SecureReveal, { DigitalKeyCard } from "./SecureReveal";
@@ -44,10 +45,25 @@ function HomePage() {
         setProfile(profileData);
         if (bookingsResult.error) {
           console.warn("Could not load bookings", bookingsResult.error);
-          setBookings([]);
-        } else {
-          setBookings(bookingsResult.data ?? []);
         }
+
+        const remoteBookings = bookingsResult.error
+          ? []
+          : bookingsResult.data ?? [];
+        const demoBookings = readDemoBookings();
+        const seen = new Set(
+          remoteBookings.map((booking) => booking.confirmation_code)
+        );
+        const merged = [
+          ...demoBookings.filter(
+            (booking) => !seen.has(booking.confirmation_code)
+          ),
+          ...remoteBookings,
+        ].sort((a, b) =>
+          String(b.check_in ?? "").localeCompare(String(a.check_in ?? ""))
+        );
+
+        setBookings(merged);
       } catch (err) {
         if (active) setError(err.message);
       } finally {

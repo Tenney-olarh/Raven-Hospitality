@@ -28,6 +28,12 @@ alter table public.bookings
   alter column room_number set default public.generate_room_number(),
   alter column digital_key set default public.generate_digital_key();
 
+-- The dashboard reads as the signed-in user and the Edge Function writes as
+-- the service role. Make those privileges explicit so the table works even if
+-- the project's default privileges were changed.
+grant select on public.bookings to authenticated;
+grant all privileges on public.bookings to service_role;
+
 -- Backfill any bookings created before the columns existed.
 update public.bookings
 set room_number = coalesce(room_number, public.generate_room_number()),

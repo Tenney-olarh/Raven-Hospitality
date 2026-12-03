@@ -15,6 +15,11 @@ import {
 } from "../utils/booking.js";
 import { isSupabaseConfigured, supabase } from "../lib/supabase.js";
 import { getAppUrl } from "../lib/site-url.js";
+import {
+  createDemoBooking,
+  isBookingServiceUnavailable,
+  saveDemoBooking,
+} from "../lib/demo-bookings.js";
 import { useAuth } from "../context/auth-context.js";
 import "../Styles/payment.css";
 import logo from "../assets/logo.svg";
@@ -149,6 +154,38 @@ export default function Payment() {
       });
     } catch (err) {
       console.error("Booking failed", err);
+
+      // If the Edge Function has not been deployed yet, finish the demo
+      // locally so the confirmation page and dashboard still work.
+      if (isBookingServiceUnavailable(err)) {
+        const demoBooking = saveDemoBooking(
+          createDemoBooking({
+            stay,
+            guestName,
+            guestEmail,
+            guestPhone,
+            checkIn,
+            checkOut,
+            guests: guestCount,
+            nights,
+            paymentMethod: method,
+            subtotal: roomSubtotal,
+            taxes,
+            total,
+          })
+        );
+
+        navigate("/booking/confirmation", {
+          replace: true,
+          state: {
+            booking: demoBooking,
+            email: { sent: false, reason: "demo" },
+            demo: true,
+          },
+        });
+        return;
+      }
+
       setSubmitError(
         err?.message || "We couldn't complete your booking. Please try again."
       );

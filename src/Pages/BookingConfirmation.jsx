@@ -10,6 +10,7 @@ function BookingConfirmation() {
   const { user } = useAuth();
   const booking = location.state?.booking;
   const emailResult = location.state?.email;
+  const isDemo = Boolean(location.state?.demo || booking?.demo);
 
   if (!booking) {
     return (
@@ -41,7 +42,13 @@ function BookingConfirmation() {
             <p className="booking-confirmation__lede">
               Confirmation code <strong>{booking.confirmation_code}</strong>
             </p>
-            {emailResult?.sent ? (
+            {isDemo ? (
+              <p className="booking-confirmation__email-status booking-confirmation__email-status--warn">
+                Demo booking saved in this browser. Deploy the{" "}
+                <strong>create-booking</strong> Edge Function to store bookings in
+                Supabase.
+              </p>
+            ) : emailResult?.sent ? (
               <p className="booking-confirmation__email-status">A confirmation email was sent to <strong>{booking.guest_email}</strong>.</p>
             ) : (
               <p className="booking-confirmation__email-status booking-confirmation__email-status--warn">
