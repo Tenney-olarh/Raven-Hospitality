@@ -15,6 +15,7 @@ import { readDemoBookings } from "../../lib/demo-bookings";
 import { formatDate, todayISO } from "../../utils/booking";
 import { getDigitalKey } from "../../utils/digital-key";
 import SecureReveal, { DigitalKeyCard } from "./SecureReveal";
+import ConciergeMenu from "./ConciergeMenu";
 
 function HomePage() {
   const { user } = useAuth();
@@ -147,8 +148,7 @@ function HomePage() {
       return;
     }
     if (action.id === 3) {
-      window.location.href =
-        "mailto:concierge@ravenhospitality.com?subject=Concierge%20request";
+      setReveal("concierge");
     }
   };
 
@@ -179,6 +179,19 @@ function HomePage() {
         <Offer offers={offerItems} />
       </main>
       <Footer />
+
+      <ConciergeMenu
+        key={reveal === "concierge" ? "concierge-open" : "concierge-closed"}
+        open={reveal === "concierge"}
+        onClose={closeReveal}
+        hasBooking={bookings.length > 0}
+        userName={fullName}
+        userEmail={user?.email}
+        onBookStay={() => {
+          closeReveal();
+          navigate("/stays");
+        }}
+      />
 
       <SecureReveal
         open={reveal === "confirmation"}

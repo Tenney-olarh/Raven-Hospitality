@@ -1,0 +1,652 @@
+.concierge {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(17, 16, 14, 0.62);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: concierge-fade 160ms ease-out;
+}
+
+.concierge__dialog {
+  position: relative;
+  width: min(540px, 100%);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 30px 28px 26px;
+  background: #ffffff;
+  border: 1px solid rgba(184, 156, 78, 0.28);
+  border-radius: 22px;
+  box-shadow: 0 30px 70px -20px rgba(0, 0, 0, 0.45);
+  animation: concierge-rise 180ms ease-out;
+}
+
+.concierge__dialog:focus {
+  outline: none;
+}
+
+.concierge__close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  color: #5f5a52;
+  font-size: 20px;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.concierge__close:hover {
+  background: rgba(184, 156, 78, 0.12);
+  color: #1c1a17;
+}
+
+/* Header */
+.concierge-view__header {
+  padding: 8px 18px 0;
+  text-align: center;
+}
+
+.concierge-view__eyebrow {
+  margin-bottom: 6px;
+  font-family: var(--font4);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #8a6d2b;
+}
+
+.concierge-view__header h2 {
+  font-family: var(--font1);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #1c1a17;
+}
+
+.concierge-view__subtitle {
+  margin-top: 8px;
+  font-family: var(--font4);
+  font-size: 14px;
+  line-height: 1.55;
+  color: #5f5a52;
+}
+
+.concierge-back {
+  position: absolute;
+  top: 20px;
+  left: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px 6px 6px;
+  border-radius: 999px;
+  font-family: var(--font4);
+  font-size: 12px;
+  font-weight: 600;
+  color: #5f5a52;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.concierge-back:hover {
+  background: rgba(184, 156, 78, 0.12);
+  color: #1c1a17;
+}
+
+/* Dropdown rows */
+.concierge-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.concierge-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #eee7db;
+  border-radius: 16px;
+  background: #fbf9f5;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease,
+    box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.concierge-row:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: rgba(184, 156, 78, 0.55);
+  background: #ffffff;
+  box-shadow: 0 12px 24px -18px rgba(28, 26, 23, 0.5);
+}
+
+.concierge-row--muted {
+  cursor: default;
+  opacity: 0.72;
+}
+
+.concierge-row__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: rgba(184, 156, 78, 0.14);
+  color: #8a6d2b;
+  font-size: 20px;
+}
+
+.concierge-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.concierge-row__title {
+  font-family: var(--font4);
+  font-size: 15px;
+  font-weight: 600;
+  color: #1c1a17;
+}
+
+.concierge-row__desc {
+  font-family: var(--font4);
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #7a746b;
+}
+
+.concierge-row__chevron {
+  flex-shrink: 0;
+  color: #b3ab9d;
+}
+
+.concierge-row__badge {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgba(184, 156, 78, 0.14);
+  font-family: var(--font4);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a6d2b;
+}
+
+/* Team carousel */
+.concierge-carousel {
+  position: relative;
+  margin-top: 24px;
+}
+
+.concierge-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 4px 4px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(184, 156, 78, 0.4) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.concierge-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.concierge-track::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(184, 156, 78, 0.35);
+}
+
+.concierge-track:focus-visible {
+  outline: 2px solid rgba(184, 156, 78, 0.55);
+  outline-offset: 2px;
+  border-radius: 20px;
+}
+
+.concierge-card {
+  display: flex;
+  flex: 0 0 82%;
+  flex-direction: column;
+  overflow: hidden;
+  scroll-snap-align: center;
+  background: #fbf9f5;
+  border: 1px solid #eee7db;
+  border-radius: 20px;
+}
+
+.concierge-card__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #e9e1d3;
+}
+
+.concierge-avatar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #efe7d8, #d9c9a8);
+  font-family: var(--font1);
+  font-size: 42px;
+  color: #8a6d2b;
+}
+
+.concierge-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.concierge-status {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  font-family: var(--font4);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.concierge-status--free {
+  color: #1f7a4d;
+}
+
+.concierge-status--booked {
+  color: #a4442f;
+}
+
+.concierge-status__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.concierge-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px 18px;
+}
+
+.concierge-card__body h3 {
+  font-family: var(--font1);
+  font-size: 20px;
+  color: #1c1a17;
+}
+
+.concierge-card__role {
+  font-family: var(--font4);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a6d2b;
+}
+
+.concierge-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.concierge-card__meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.concierge-card__meta dt {
+  font-family: var(--font4);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #a39c90;
+}
+
+.concierge-card__meta dd {
+  font-family: var(--font4);
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #5f5a52;
+}
+
+.concierge-carousel__nav {
+  position: absolute;
+  top: 34%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #eee7db;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #1c1a17;
+  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.concierge-carousel__nav:hover {
+  background: #1c1a17;
+  color: #ffffff;
+}
+
+.concierge-carousel__nav--prev {
+  left: -8px;
+}
+
+.concierge-carousel__nav--next {
+  right: -8px;
+}
+
+.concierge-hint {
+  margin-top: 4px;
+  font-family: var(--font4);
+  font-size: 11.5px;
+  color: #a39c90;
+  text-align: center;
+}
+
+/* Reservations & bookings options */
+.concierge-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.concierge-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid #eee7db;
+  border-radius: 18px;
+  background: #fbf9f5;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 150ms ease, border-color 150ms ease,
+    box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.concierge-option:hover {
+  transform: translateY(-1px);
+  border-color: rgba(184, 156, 78, 0.55);
+  background: #ffffff;
+  box-shadow: 0 12px 24px -18px rgba(28, 26, 23, 0.5);
+}
+
+.concierge-option__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(184, 156, 78, 0.14);
+  color: #8a6d2b;
+  font-size: 20px;
+}
+
+.concierge-option__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.concierge-option__text strong {
+  font-family: var(--font4);
+  font-size: 15px;
+  font-weight: 600;
+  color: #1c1a17;
+}
+
+.concierge-option__text small {
+  margin-top: 2px;
+  font-family: var(--font4);
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #7a746b;
+}
+
+.concierge-option > svg {
+  flex-shrink: 0;
+  margin-left: auto;
+  color: #b3ab9d;
+}
+
+.concierge-note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f7f4ef;
+  font-family: var(--font4);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #5f5a52;
+  text-align: center;
+}
+
+/* Reservation form */
+.concierge-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.concierge-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.concierge-form label > span {
+  font-family: var(--font4);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #5f5a52;
+}
+
+.concierge-form input,
+.concierge-form select,
+.concierge-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #e2dacd;
+  border-radius: 12px;
+  background: #faf8f4;
+  font-family: var(--font4);
+  font-size: 14px;
+  color: #1c1a17;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.concierge-form input::placeholder,
+.concierge-form textarea::placeholder {
+  color: #a39c90;
+}
+
+.concierge-form input:focus,
+.concierge-form select:focus,
+.concierge-form textarea:focus {
+  border-color: #b89c4e;
+  box-shadow: 0 0 0 3px rgba(184, 156, 78, 0.18);
+}
+
+.concierge-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.concierge-form textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.concierge-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 4px;
+  padding: 14px 20px;
+  border-radius: 999px;
+  background: #1c1a17;
+  color: #f7f4ef;
+  font-family: var(--font4);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.concierge-primary:hover {
+  background: #80611d;
+  transform: translateY(-1px);
+}
+
+/* Reservation success */
+.concierge-success {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px dashed rgba(184, 156, 78, 0.5);
+  border-radius: 16px;
+  background: #f7f4ef;
+  text-align: center;
+}
+
+.concierge-success__ref {
+  display: inline-block;
+  font-family: "Public Sans", ui-monospace, monospace;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #1c1a17;
+}
+
+.concierge-success p {
+  margin-top: 8px;
+  font-family: var(--font4);
+  font-size: 13px;
+  line-height: 1.45;
+  color: #5f5a52;
+}
+
+.concierge-success + .concierge-primary {
+  margin-top: 18px;
+}
+
+@keyframes concierge-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes concierge-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 560px) {
+  .concierge {
+    padding: 12px;
+  }
+
+  .concierge__dialog {
+    max-height: calc(100vh - 24px);
+    padding: 24px 18px 20px;
+    border-radius: 18px;
+  }
+
+  .concierge-view__header {
+    padding-inline: 8px;
+  }
+
+  .concierge-view__header h2 {
+    font-size: 24px;
+  }
+
+  .concierge-card {
+    flex-basis: 88%;
+  }
+
+  .concierge-form__row {
+    grid-template-columns: 1fr;
+  }
+
+  .concierge-carousel__nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .concierge,
+  .concierge__dialog {
+    animation: none;
+  }
+
+  .concierge-row,
+  .concierge-option,
+  .concierge-primary,
+  .concierge-carousel__nav {
+    transition: none;
+  }
+}
