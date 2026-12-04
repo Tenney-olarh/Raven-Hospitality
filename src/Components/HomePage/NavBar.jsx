@@ -3,13 +3,27 @@ import { Link, useNavigate } from "react-router-dom";
 import { FiBell, FiLogOut, FiMenu, FiX } from "react-icons/fi";
 import { useAuth } from "../../context/auth-context";
 
-function Navbar({ menu }) {
+function formatNotificationTime(timestamp) {
+  const minutes = Math.floor((Date.now() - timestamp) / 60000);
+
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+
+  return new Date(timestamp).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+function Navbar({ menu, notifications = [], onMarkRead }) {
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [failedAvatar, setFailedAvatar] = useState("");
   const userMenuRef = useRef(null);
+  const notificationRef = useRef(null);
 
   const closeMenu = () => setIsOpen(false);
 
@@ -54,6 +68,35 @@ function Navbar({ menu }) {
     };
   }, [isUserMenuOpen]);
 
+  useEffect(() => {
+    if (!isNotificationsOpen) return undefined;
+
+    const handleClickOutside = (event) => {
+      if (
+        notificationRef.current &&
+        !notificationRef.current.contains(event.target)
+      ) {
+        setIsNotificationsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsNotificationsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isNotificationsOpen]);
+
+  const unreadCount = notifications.filter((item) => !item.read).length;
+
   const handleSignOut = async () => {
     setIsUserMenuOpen(false);
     await signOut();
@@ -79,14 +122,66 @@ function Navbar({ menu }) {
           ))}
         </ul>
 
-        {/* Notification */}
-        <button
-          type="button"
-          className="nav__notification"
-          aria-label="Notifications"
-        >
-          <FiBell />
-        </button>
+        {/* Notifications */}
+        <div className="nav__notification-wrap" ref={notificationRef}>
+          <button
+            type="button"
+            className="nav__notification"
+            aria-label={
+              unreadCount > 0
+                ? `Notifications, ${unreadCount} unread`
+                : "Notifications"
+            }
+            aria-haspopup="menu"
+            aria-expanded={isNotificationsOpen}
+            onClick={() => {
+              setIsNotificationsOpen((open) => !open);
+              setIsUserMenuOpen(false);
+              if (!isNotificationsOpen) onMarkRead?.();
+            }}
+          >
+            <FiBell />
+            {unreadCount > 0 && (
+              <span className="nav__notification-dot" aria-hidden="true" />
+            )}
+          </button>
+
+          {isNotificationsOpen && (
+            <div className="nav__notifications" role="menu">
+              <div className="nav__notifications-head">
+                <p>Notifications</p>
+                {notifications.length > 0 && (
+                  <span className="nav__notifications-count">
+                    {notifications.length}
+                  </span>
+                )}
+              </div>
+
+              {notifications.length === 0 ? (
+                <p className="nav__notifications-empty">
+                  No notifications yet.
+                </p>
+              ) : (
+                <ul className="nav__notifications-list">
+                  {notifications.map((item) => (
+                    <li key={item.id}>
+                      <span
+                        className="nav__notifications-icon"
+                        aria-hidden="true"
+                      >
+                        <FiBell />
+                      </span>
+                      <div>
+                        <p>{item.message}</p>
+                        <span>{formatNotificationTime(item.createdAt)}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
 
         {/* Account menu */}
         <div className="nav__user" ref={userMenuRef}>
@@ -96,7 +191,10 @@ function Navbar({ menu }) {
             aria-haspopup="menu"
             aria-expanded={isUserMenuOpen}
             aria-label="Open account menu"
-            onClick={() => setIsUserMenuOpen((open) => !open)}
+            onClick={() => {
+              setIsUserMenuOpen((open) => !open);
+              setIsNotificationsOpen(false);
+            }}
           >
             {showAvatarImage ? (
               <img

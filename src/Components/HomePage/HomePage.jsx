@@ -25,7 +25,38 @@ function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [reveal, setReveal] = useState(null);
+  const [notifications, setNotifications] = useState([]);
+  const [bookedConcierge, setBookedConcierge] = useState([]);
   const closeReveal = useCallback(() => setReveal(null), []);
+
+  const markNotificationsRead = useCallback(() => {
+    setNotifications((items) =>
+      items.some((item) => !item.read)
+        ? items.map((item) => (item.read ? item : { ...item, read: true }))
+        : items
+    );
+  }, []);
+
+  const handleBookConcierge = useCallback((person) => {
+    setBookedConcierge((ids) =>
+      ids.includes(person.id) ? ids : [...ids, person.id]
+    );
+
+    setNotifications((items) => {
+      if (items.some((item) => item.personId === person.id)) return items;
+
+      return [
+        {
+          id: `${person.id}-${Date.now()}`,
+          personId: person.id,
+          message: `${person.name} is on their way.`,
+          createdAt: Date.now(),
+          read: false,
+        },
+        ...items,
+      ];
+    });
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -154,7 +185,11 @@ function HomePage() {
 
   return (
     <div className="dashboard">
-      <Navbar menu={menu} />
+      <Navbar
+        menu={menu}
+        notifications={notifications}
+        onMarkRead={markNotificationsRead}
+      />
       <main>
         <Hero
           userName={firstName}
@@ -187,6 +222,8 @@ function HomePage() {
         hasBooking={bookings.length > 0}
         userName={fullName}
         userEmail={user?.email}
+        bookedIds={bookedConcierge}
+        onBook={handleBookConcierge}
         onBookStay={() => {
           closeReveal();
           navigate("/stays");

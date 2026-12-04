@@ -69,7 +69,7 @@ function Avatar({ person }) {
   );
 }
 
-function TeamView({ onBack }) {
+function TeamView({ onBack, bookedIds = [], onBook }) {
   const trackRef = useRef(null);
 
   const scroll = (direction) => {
@@ -105,38 +105,59 @@ function TeamView({ onBack }) {
           tabIndex={0}
           aria-label="Concierge team, scroll horizontally"
         >
-          {conciergeTeam.map((person) => (
-            <article className="concierge-card" key={person.id}>
-              <div className="concierge-card__media">
-                <Avatar person={person} />
-                <span
-                  className={`concierge-status concierge-status--${person.status}`}
-                >
-                  <span className="concierge-status__dot" aria-hidden="true" />
-                  {person.status === "free" ? "Free" : "Booked"}
-                </span>
-              </div>
+          {conciergeTeam.map((person) => {
+            const isBooked =
+              person.status === "booked" || bookedIds.includes(person.id);
 
-              <div className="concierge-card__body">
-                <h3>{person.name}</h3>
-                <p className="concierge-card__role">{person.role}</p>
-                <dl className="concierge-card__meta">
-                  <div>
-                    <dt>Specialty</dt>
-                    <dd>{person.specialty}</dd>
-                  </div>
-                  <div>
-                    <dt>Languages</dt>
-                    <dd>{person.languages}</dd>
-                  </div>
-                  <div>
-                    <dt>Reach</dt>
-                    <dd>{person.extension}</dd>
-                  </div>
-                </dl>
-              </div>
-            </article>
-          ))}
+            return (
+              <article className="concierge-card" key={person.id}>
+                <div className="concierge-card__media">
+                  <Avatar person={person} />
+                  <span
+                    className={`concierge-status concierge-status--${
+                      isBooked ? "booked" : "free"
+                    }`}
+                  >
+                    <span
+                      className="concierge-status__dot"
+                      aria-hidden="true"
+                    />
+                    {isBooked ? "Booked" : "Free"}
+                  </span>
+                </div>
+
+                <div className="concierge-card__body">
+                  <h3>{person.name}</h3>
+                  <p className="concierge-card__role">{person.role}</p>
+                  <dl className="concierge-card__meta">
+                    <div>
+                      <dt>Specialty</dt>
+                      <dd>{person.specialty}</dd>
+                    </div>
+                    <div>
+                      <dt>Languages</dt>
+                      <dd>{person.languages}</dd>
+                    </div>
+                    <div>
+                      <dt>Reach</dt>
+                      <dd>{person.extension}</dd>
+                    </div>
+                  </dl>
+
+                  {!isBooked && (
+                    <button
+                      type="button"
+                      className="concierge-card__book"
+                      onClick={() => onBook?.(person)}
+                      aria-label={`Book ${person.name}`}
+                    >
+                      Book
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
 
         <button
@@ -341,6 +362,8 @@ export default function ConciergeMenu({
   userName,
   userEmail,
   onBookStay,
+  bookedIds = [],
+  onBook,
 }) {
   const [view, setView] = useState("menu");
   const dialogRef = useRef(null);
@@ -444,7 +467,13 @@ export default function ConciergeMenu({
           </>
         )}
 
-        {view === "team" && <TeamView onBack={() => setView("menu")} />}
+        {view === "team" && (
+          <TeamView
+            onBack={() => setView("menu")}
+            bookedIds={bookedIds}
+            onBook={onBook}
+          />
+        )}
 
         {view === "reservations" && (
           <ReservationsView
