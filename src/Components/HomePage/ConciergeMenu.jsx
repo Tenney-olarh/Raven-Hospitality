@@ -12,7 +12,13 @@ import {
   FiUsers,
   FiX,
 } from "react-icons/fi";
-import { conciergeRows, conciergeTeam } from "./concierge-data";
+import {
+  conciergeRows,
+  conciergeTeam,
+  reservationPurposes,
+} from "./concierge-data";
+import { destinationGroups } from "../../data/stays";
+import { formatDate } from "../../utils/booking";
 import "../../Styles/home/concierge.css";
 
 const rowIcons = {
@@ -227,10 +233,19 @@ function ReservationsView({ hasBooking, onBack, onBookStay, onReserve }) {
   );
 }
 
-function ReservationForm({ defaultName, defaultEmail, onBack, onDone }) {
+function ReservationForm({
+  defaultName,
+  defaultEmail,
+  defaultLocation,
+  onBack,
+  onDone,
+  onReserve,
+}) {
   const [form, setForm] = useState({
     name: defaultName || "",
     email: defaultEmail || "",
+    purpose: "",
+    location: defaultLocation || "",
     date: "",
     time: "",
     guests: "2",
@@ -242,9 +257,36 @@ function ReservationForm({ defaultName, defaultEmail, onBack, onDone }) {
   const update = (field) => (event) =>
     setForm((previous) => ({ ...previous, [field]: event.target.value }));
 
+  const purposeLabel =
+    reservationPurposes.find((item) => item.value === form.purpose)?.label ||
+    form.purpose;
+
   const handleSubmit = (event) => {
     event.preventDefault();
-    setReference(`RSV-${Math.random().toString(36).slice(2, 7).toUpperCase()}`);
+
+    const nextReference = `RSV-${Math.random()
+      .toString(36)
+      .slice(2, 7)
+      .toUpperCase()}`;
+    const guestsLabel = `${form.guests} guest${
+      form.guests === "1" ? "" : "s"
+    }`;
+    const notes = form.notes.trim();
+
+    let message = `Reservation request (${nextReference}) from ${
+      form.name || "a guest"
+    }: ${purposeLabel} · ${form.location} · ${formatDate(
+      form.date
+    )} at ${form.time} · ${guestsLabel}.`;
+    if (notes) message += ` Notes: ${notes}`;
+
+    setReference(nextReference);
+    onReserve?.({
+      reference: nextReference,
+      message,
+      ...form,
+      purposeLabel,
+    });
   };
 
   if (reference) {
@@ -259,8 +301,9 @@ function ReservationForm({ defaultName, defaultEmail, onBack, onDone }) {
         <div className="concierge-success">
           <span className="concierge-success__ref">{reference}</span>
           <p>
-            {form.name || "Guest"} · {form.date || "Date to confirm"} ·{" "}
-            {form.guests} guest{form.guests === "1" ? "" : "s"}
+            {form.name || "Guest"} · {purposeLabel} · {form.location} ·{" "}
+            {formatDate(form.date)} at {form.time} · {form.guests} guest
+            {form.guests === "1" ? "" : "s"}
           </p>
         </div>
 
@@ -301,6 +344,50 @@ function ReservationForm({ defaultName, defaultEmail, onBack, onDone }) {
             onChange={update("email")}
             placeholder="you@example.com"
           />
+        </label>
+
+        <label>
+          <span>Purpose of reservation</span>
+          <select
+            required
+            value={form.purpose}
+            onChange={update("purpose")}
+          >
+            <option value="" disabled>
+              Select a purpose
+            </option>
+            {reservationPurposes.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label>
+          <span>Location</span>
+          <select
+            required
+            value={form.location}
+            onChange={update("location")}
+          >
+            <option value="" disabled>
+              Select a location
+            </option>
+            {defaultLocation &&
+              !destinationGroups.some((group) =>
+                group.cities.includes(defaultLocation)
+              ) && <option value={defaultLocation}>{defaultLocation}</option>}
+            {destinationGroups.map((group) => (
+              <optgroup key={group.country} label={group.country}>
+                {group.cities.map((city) => (
+                  <option key={`${group.country}-${city}`} value={city}>
+                    {city}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
         </label>
 
         <div className="concierge-form__row">
@@ -364,6 +451,8 @@ export default function ConciergeMenu({
   onBookStay,
   bookedIds = [],
   onBook,
+  onReserve,
+  defaultLocation,
 }) {
   const [view, setView] = useState("menu");
   const dialogRef = useRef(null);
@@ -488,8 +577,10 @@ export default function ConciergeMenu({
           <ReservationForm
             defaultName={userName}
             defaultEmail={userEmail}
+            defaultLocation={defaultLocation}
             onBack={() => setView("reservations")}
             onDone={() => setView("menu")}
+            onReserve={onReserve}
           />
         )}
       </div>

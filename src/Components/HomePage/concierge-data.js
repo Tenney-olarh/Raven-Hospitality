@@ -69,6 +69,18 @@ export const conciergeTeam = [
   },
 ];
 
+// What a guest can reserve through the concierge. Mirrors the services in
+// ServiceLayout plus Room and Chauffeur.
+export const reservationPurposes = [
+  { value: "room", label: "Room" },
+  { value: "food", label: "Food" },
+  { value: "drinks", label: "Drinks" },
+  { value: "spa", label: "Spa" },
+  { value: "housekeeping", label: "Housekeeping" },
+  { value: "activities", label: "Activities" },
+  { value: "chauffeur", label: "Chauffeur service" },
+];
+
 // The six dropdown rows. `action` maps to a view inside the concierge dialog.
 // Rows without an action are placeholders for now and render as "Coming soon".
 export const conciergeRows = [

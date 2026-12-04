@@ -14,6 +14,11 @@ import { supabase } from "../../lib/supabase";
 import { readDemoBookings } from "../../lib/demo-bookings";
 import { formatDate, todayISO } from "../../utils/booking";
 import { getDigitalKey } from "../../utils/digital-key";
+import {
+  loadNotifications,
+  pruneNotifications,
+  saveNotifications,
+} from "../../lib/notifications";
 import SecureReveal, { DigitalKeyCard } from "./SecureReveal";
 import ConciergeMenu from "./ConciergeMenu";
 
@@ -25,7 +30,9 @@ function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [reveal, setReveal] = useState(null);
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState(() =>
+    loadNotifications()
+  );
   const [bookedConcierge, setBookedConcierge] = useState([]);
   const closeReveal = useCallback(() => setReveal(null), []);
 
@@ -35,6 +42,32 @@ function HomePage() {
         ? items.map((item) => (item.read ? item : { ...item, read: true }))
         : items
     );
+  }, []);
+
+  // Keep notifications across reloads and drop anything older than a week.
+  useEffect(() => {
+    saveNotifications(notifications);
+  }, [notifications]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setNotifications((items) => pruneNotifications(items));
+    }, 60 * 60 * 1000);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const handleReservationRequest = useCallback((reservation) => {
+    setNotifications((items) => [
+      {
+        id: `reservation-${reservation.reference}-${Date.now()}`,
+        message: reservation.message,
+        createdAt: Date.now(),
+        read: false,
+        type: "reservation",
+      },
+      ...items,
+    ]);
   }, []);
 
   const handleBookConcierge = useCallback((person) => {
@@ -224,6 +257,8 @@ function HomePage() {
         userEmail={user?.email}
         bookedIds={bookedConcierge}
         onBook={handleBookConcierge}
+        onReserve={handleReservationRequest}
+        defaultLocation={activeBooking?.stay_city}
         onBookStay={() => {
           closeReveal();
           navigate("/stays");
