@@ -89,6 +89,26 @@ export function readDemoBookings() {
   }
 }
 
+export function updateDemoBooking(confirmationCode, updates) {
+  try {
+    const existing = readDemoBookings();
+    let updated = null;
+
+    const next = existing.map((booking) => {
+      if (booking.confirmation_code !== confirmationCode) return booking;
+      updated = { ...booking, ...updates };
+      return updated;
+    });
+
+    if (!updated) return null;
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    return updated;
+  } catch {
+    return null;
+  }
+}
+
 export function saveDemoBooking(booking) {
   try {
     const existing = readDemoBookings();

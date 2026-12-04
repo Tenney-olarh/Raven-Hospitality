@@ -11,8 +11,8 @@ import { FiHash, FiKey } from "react-icons/fi";
 import { fetchUserData } from "../../data/mockAPI";
 import { useAuth } from "../../context/auth-context";
 import { supabase } from "../../lib/supabase";
-import { readDemoBookings } from "../../lib/demo-bookings";
-import { formatDate, todayISO } from "../../utils/booking";
+import { readDemoBookings, updateDemoBooking } from "../../lib/demo-bookings";
+import { formatCurrency, formatDate, todayISO } from "../../utils/booking";
 import { getDigitalKey } from "../../utils/digital-key";
 import {
   loadNotifications,
@@ -21,6 +21,7 @@ import {
 } from "../../lib/notifications";
 import SecureReveal, { DigitalKeyCard } from "./SecureReveal";
 import ConciergeMenu from "./ConciergeMenu";
+import ManageStay from "./ManageStay";
 
 function HomePage() {
   const { user } = useAuth();
@@ -90,6 +91,101 @@ function HomePage() {
       ];
     });
   }, []);
+
+  const pushStayNotification = useCallback((message) => {
+    setNotifications((items) => [
+      {
+        id: `stay-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        message,
+        createdAt: Date.now(),
+        read: false,
+        type: "stay",
+      },
+      ...items,
+    ]);
+  }, []);
+
+  const applyBookingUpdate = useCallback((confirmationCode, updates) => {
+    setBookings((items) =>
+      items.map((booking) =>
+        booking.confirmation_code === confirmationCode
+          ? { ...booking, ...updates }
+          : booking
+      )
+    );
+  }, []);
+
+  // Save stay changes locally for demo bookings and to Supabase for real ones.
+  const persistBookingUpdate = useCallback(
+    async (booking, updates) => {
+      const isDemo =
+        booking.demo === true || String(booking.id ?? "").startsWith("demo-");
+
+      if (isDemo) {
+        const updated = updateDemoBooking(booking.confirmation_code, updates);
+        if (!updated) {
+          throw new Error(
+            "We couldn't find this booking. Please refresh and try again."
+          );
+        }
+        applyBookingUpdate(booking.confirmation_code, updates);
+        return updated;
+      }
+
+      if (!supabase) {
+        throw new Error(
+          "We couldn't reach your booking. Please check your connection and try again."
+        );
+      }
+
+      const { data, error: updateError } = await supabase
+        .from("bookings")
+        .update(updates)
+        .eq("id", booking.id)
+        .select("id");
+
+      if (updateError) throw updateError;
+      if (!data || data.length === 0) {
+        throw new Error(
+          "We couldn't update this booking. Please refresh and try again."
+        );
+      }
+
+      applyBookingUpdate(booking.confirmation_code, updates);
+      return { ...booking, ...updates };
+    },
+    [applyBookingUpdate]
+  );
+
+  const handleExtendStay = useCallback(
+    async ({ booking, updates, newCheckOut, extraNights, extraTotal }) => {
+      await persistBookingUpdate(booking, updates);
+
+      pushStayNotification(
+        `Your stay at ${booking.stay_title} was extended by ${extraNights} night${
+          extraNights === 1 ? "" : "s"
+        }. New checkout: ${formatDate(
+          newCheckOut
+        )}. Extra charge: ${formatCurrency(extraTotal)}.`
+      );
+    },
+    [persistBookingUpdate, pushStayNotification]
+  );
+
+  const handleEarlyDeparture = useCallback(
+    async ({ booking, updates, refund, newCheckOut, account }) => {
+      await persistBookingUpdate(booking, updates);
+
+      pushStayNotification(
+        `Early departure confirmed for ${booking.stay_title}. New checkout: ${formatDate(
+          newCheckOut
+        )}. A 55% refund of ${formatCurrency(refund)} will be sent to ${
+          account.bank
+        } account ending ${account.number.slice(-4)} within 5–7 business days.`
+      );
+    },
+    [persistBookingUpdate, pushStayNotification]
+  );
 
   useEffect(() => {
     let active = true;
@@ -194,6 +290,12 @@ function HomePage() {
         image: "/room1.webp",
       };
 
+  // Only confirmed stays can be extended or ended early.
+  const manageBooking =
+    activeBooking && activeBooking.payment_status === "confirmed"
+      ? activeBooking
+      : null;
+
   const menu = [
     { id: 1, name: "Food", path: "/services/food" },
     { id: 2, name: "Drinks", path: "/services/drinks" },
@@ -243,6 +345,8 @@ function HomePage() {
           userCheckoutDate={statusBooking.userCheckoutDate}
           image={statusBooking.image}
           onViewConfirmation={() => setReveal("confirmation")}
+          onManageStay={() => setReveal("manage-stay")}
+          canManage={Boolean(manageBooking)}
         />
         <Offer offers={offerItems} />
       </main>
@@ -263,6 +367,16 @@ function HomePage() {
           closeReveal();
           navigate("/stays");
         }}
+      />
+
+      <ManageStay
+        key={reveal === "manage-stay" ? "manage-stay-open" : "manage-stay-closed"}
+        open={reveal === "manage-stay"}
+        onClose={closeReveal}
+        booking={manageBooking}
+        email={user?.email}
+        onExtend={handleExtendStay}
+        onDepartEarly={handleEarlyDeparture}
       />
 
       <SecureReveal

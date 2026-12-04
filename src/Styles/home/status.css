@@ -157,6 +157,16 @@
   cursor: pointer;
 }
 
+.event__cta:disabled {
+  background-color: #c9c1b2;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.event__cta:not(:disabled):hover {
+  background-color: #6b5118;
+}
+
 /* STATUS REAL-TIME => RIGHT SECTION */
 
 .status__rewards h2 {

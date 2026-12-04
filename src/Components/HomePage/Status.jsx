@@ -11,6 +11,8 @@ function Status({
   userCheckoutDate,
   image = "/room1.webp",
   onViewConfirmation,
+  onManageStay,
+  canManage = false,
 }) {
   const hasConfirmation = Boolean(
     confirmationID && confirmationID !== "—"
@@ -75,7 +77,19 @@ function Status({
               </div>
             </div>
 
-            <button className="event__cta">manage my stay</button>
+            <button
+              type="button"
+              className="event__cta"
+              onClick={onManageStay}
+              disabled={!canManage}
+              title={
+                canManage
+                  ? "Extend your stay or depart early"
+                  : "Book a stay to manage it here"
+              }
+            >
+              manage my stay
+            </button>
           </div>
         </div>
       </div>
