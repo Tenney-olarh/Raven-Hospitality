@@ -8,12 +8,12 @@ export function fetchUserData() {
         firstName,
         lastName,
         fullName: `${firstName} ${lastName}`,
-        point: "42,850",
-        remainingPoint: "22,150",
+        point: "0",
+        remainingPoint: "65,000",
         tier: "GOLD",
         nextTier: "PLATINUM",
         confirmationID: "RVN8829-24",
       });
-    }, 1000);
+    }, 10000);
   });
 }

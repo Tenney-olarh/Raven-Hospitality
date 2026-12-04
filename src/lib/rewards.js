@@ -3,7 +3,9 @@
 // Four tiers, each reached with an additional points gap:
 //   Gold 0 → Platinum 65,000 → Diamond 315,000 → Black 815,000
 // Guests earn 1,000 points per booked night, 500 points per service usage,
-// and lose 100 points per night when they cancel. Black is the highest tier.
+// and lose 100 points per night when they cancel. New guests start at zero
+// and receive a 1,000-point starter bonus when their account is created.
+// Black is the highest tier.
 //
 // Points are saved in Supabase for signed-in guests (so they follow the
 // account across devices) and cached in localStorage for instant display.
@@ -22,9 +24,12 @@ export const BLACK_CARD_COLOR = "#b89c4e";
 export const POINTS_PER_BOOKING_NIGHT = 1000;
 export const POINTS_PER_SERVICE_USAGE = 500;
 export const CANCELLATION_PENALTY_PER_NIGHT = 100;
+export const STARTER_POINTS = 10000;
 
 const STORAGE_KEY = "raven:rewards:points";
-const DEFAULT_POINTS = 42850;
+// New guests start with no points; the starter bonus is applied once their
+// reward account is created (see ensureRewardAccount).
+const DEFAULT_POINTS = 0;
 
 function storageKey(scope) {
   const clean = String(scope ?? "").trim().toLowerCase();
@@ -131,9 +136,12 @@ async function ensureRewardAccount(user) {
     if (error) throw error;
     if (data) return normalisePoints(data.points);
 
-    // First time this account is seen: seed it from the local balance so a
-    // guest who earned points before signing up keeps them.
-    const seed = loadRewardPoints(user.email ?? user.id);
+    // First time this account is seen: seed it with the starter bonus plus
+    // any points earned locally before the account existed (e.g. a booking
+    // made as a guest), so nothing earned is lost.
+    const seed = normalisePoints(
+      STARTER_POINTS + loadRewardPoints(user.email ?? user.id)
+    );
     const { data: created, error: insertError } = await supabase
       .from("reward_accounts")
       .insert({ user_id: user.id, points: seed })
