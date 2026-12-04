@@ -154,10 +154,13 @@ export default function Payment() {
       if (data?.error) throw new Error(data.error);
 
       const rewards = await awardBookingPoints(nights, user, guestEmail);
-      pushNotification({
-        message: bookingRewardMessage(rewards, nights),
-        type: "rewards",
-      });
+      await pushNotification(
+        {
+          message: bookingRewardMessage(rewards, nights),
+          type: "rewards",
+        },
+        user
+      );
 
       navigate("/booking/confirmation", {
         replace: true,
@@ -187,10 +190,13 @@ export default function Payment() {
         );
 
         const rewards = await awardBookingPoints(nights, user, guestEmail);
-        pushNotification({
-          message: bookingRewardMessage(rewards, nights),
-          type: "rewards",
-        });
+        await pushNotification(
+          {
+            message: bookingRewardMessage(rewards, nights),
+            type: "rewards",
+          },
+          user
+        );
 
         navigate("/booking/confirmation", {
           replace: true,

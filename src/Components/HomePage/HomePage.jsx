@@ -15,9 +15,17 @@ import { readDemoBookings, updateDemoBooking } from "../../lib/demo-bookings";
 import { formatCurrency, formatDate, todayISO } from "../../utils/booking";
 import { getDigitalKey } from "../../utils/digital-key";
 import {
+  createNotification,
+  fetchNotifications,
+  getNotificationScope,
   loadNotifications,
+  markAllNotificationsRead,
+  mergeNotification,
   pruneNotifications,
+  saveNotification,
   saveNotifications,
+  subscribeToNotifications,
+  subscribeToRemoteNotifications,
 } from "../../lib/notifications";
 import {
   awardBookingPoints,
@@ -42,8 +50,9 @@ function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [reveal, setReveal] = useState(null);
+  const notificationScope = getNotificationScope(user);
   const [notifications, setNotifications] = useState(() =>
-    loadNotifications()
+    loadNotifications(notificationScope)
   );
   const [bookedConcierge, setBookedConcierge] = useState([]);
   const [rewardPoints, setRewardPoints] = useState(() =>
@@ -57,6 +66,20 @@ function HomePage() {
     rewardVersion.current += 1;
     setRewardPoints(reward.points);
   }, []);
+
+  // Show the notification immediately and sync it to the account in the
+  // background. Local-first keeps the dashboard responsive on slow networks.
+  const addNotification = useCallback(
+    (message, type = "stay", extra = {}) => {
+      const item = createNotification({ message, type, ...extra });
+      setNotifications((items) => [item, ...items]);
+      saveNotification(item, user).catch(() => {
+        // It stays cached and is uploaded on the next dashboard load.
+      });
+      return item;
+    },
+    [user]
+  );
 
   // Load the local cache immediately, then sync the account balance from
   // Supabase so points follow the guest across devices.
@@ -87,12 +110,39 @@ function HomePage() {
         ? items.map((item) => (item.read ? item : { ...item, read: true }))
         : items
     );
-  }, []);
+    markAllNotificationsRead(user).catch(() => {});
+  }, [user]);
 
-  // Keep notifications across reloads and drop anything older than a week.
+  // Show the local cache immediately, then merge the account history so
+  // notifications follow the guest across devices and browsers.
   useEffect(() => {
-    saveNotifications(notifications);
-  }, [notifications]);
+    let active = true;
+
+    setNotifications(loadNotifications(notificationScope));
+
+    fetchNotifications(user)
+      .then((items) => {
+        if (!active) return;
+        setNotifications((current) =>
+          current.reduce(
+            (merged, item) => mergeNotification(merged, item),
+            items
+          )
+        );
+      })
+      .catch(() => {
+        // Keep the cached history when the account cannot be reached.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user, notificationScope]);
+
+  // Keep the local cache in sync and drop anything older than a week.
+  useEffect(() => {
+    saveNotifications(notifications, notificationScope);
+  }, [notifications, notificationScope]);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -102,26 +152,79 @@ function HomePage() {
     return () => window.clearInterval(timer);
   }, []);
 
+  // Another tab in this browser added history.
+  useEffect(
+    () =>
+      subscribeToNotifications(notificationScope, (items) => {
+        setNotifications((current) =>
+          items.reduce(
+            (merged, item) => mergeNotification(merged, item),
+            current
+          )
+        );
+      }),
+    [notificationScope]
+  );
+
+  // Another device or browser added or read a notification.
+  useEffect(
+    () =>
+      subscribeToRemoteNotifications(user, {
+        onUpsert: (item) =>
+          setNotifications((items) => mergeNotification(items, item)),
+        onDelete: (id) =>
+          setNotifications((items) =>
+            items.filter((entry) => entry.id !== id)
+          ),
+      }),
+    [user]
+  );
+
+  // Realtime can be unavailable; also refresh when the tab regains focus so
+  // history changed on another device is picked up.
+  useEffect(() => {
+    if (!user?.id) return undefined;
+
+    const refresh = () => {
+      if (document.visibilityState !== "visible") return;
+
+      fetchNotifications(user)
+        .then((items) => {
+          setNotifications((current) =>
+            current.reduce(
+              (merged, item) => mergeNotification(merged, item),
+              items
+            )
+          );
+        })
+        .catch(() => {
+          // Keep what is already on screen.
+        });
+    };
+
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [user]);
+
   const handleReservationRequest = useCallback(
     async (reservation) => {
       const reward = await awardServicePoints(user, rewardScope);
       applyReward(reward);
 
-      setNotifications((items) => [
-        {
-          id: `reservation-${reservation.reference}-${Date.now()}`,
-          message: `${reservation.message} ${serviceRewardMessage(
-            reward,
-            "reservation"
-          )}`,
-          createdAt: Date.now(),
-          read: false,
-          type: "reservation",
-        },
-        ...items,
-      ]);
+      addNotification(
+        `${reservation.message} ${serviceRewardMessage(
+          reward,
+          "reservation"
+        )}`,
+        "reservation"
+      );
     },
-    [applyReward, rewardScope, user]
+    [addNotification, applyReward, rewardScope, user]
   );
 
   const handleBookConcierge = useCallback(
@@ -134,39 +237,29 @@ function HomePage() {
       const reward = await awardServicePoints(user, rewardScope);
       applyReward(reward);
 
-      setNotifications((items) => {
-        if (items.some((item) => item.personId === person.id)) return items;
-
-        return [
-          {
-            id: `${person.id}-${Date.now()}`,
-            personId: person.id,
-            message: `${person.name} is on their way. ${serviceRewardMessage(
-              reward,
-              "concierge booking"
-            )}`,
-            createdAt: Date.now(),
-            read: false,
-          },
-          ...items,
-        ];
-      });
+      addNotification(
+        `${person.name} is on their way. ${serviceRewardMessage(
+          reward,
+          "concierge booking"
+        )}`,
+        "info",
+        { personId: person.id }
+      );
     },
-    [applyReward, bookedConcierge, notifications, rewardScope, user]
+    [
+      addNotification,
+      applyReward,
+      bookedConcierge,
+      notifications,
+      rewardScope,
+      user,
+    ]
   );
 
-  const pushStayNotification = useCallback((message, type = "stay") => {
-    setNotifications((items) => [
-      {
-        id: `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        message,
-        createdAt: Date.now(),
-        read: false,
-        type,
-      },
-      ...items,
-    ]);
-  }, []);
+  const pushStayNotification = useCallback(
+    (message, type = "stay") => addNotification(message, type),
+    [addNotification]
+  );
 
   const applyBookingUpdate = useCallback((confirmationCode, updates) => {
     setBookings((items) =>

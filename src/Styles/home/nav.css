@@ -137,7 +137,10 @@
   z-index: 200;
   width: min(310px, calc(100vw - 32px));
   max-height: 360px;
+  /* Never grow past the bottom of the viewport (short/landscape screens). */
+  max-height: min(360px, calc(100dvh - 104px));
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 8px;
   border: 1px solid var(--black-50);
   border-radius: 14px;
@@ -158,6 +161,29 @@
   color: var(--black-100);
   font-size: 0.86rem;
   font-weight: 700;
+}
+
+.nav__notifications-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav__notifications-mark {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #8a6d2b;
+  font-family: var(--font2);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.nav__notifications-mark:hover {
+  text-decoration: underline;
 }
 
 .nav__notifications-count {
@@ -192,6 +218,30 @@
   background: #faf8f4;
 }
 
+.nav__notifications-list li.is-unread {
+  background: rgba(201, 162, 77, 0.07);
+}
+
+.nav__notifications-list li.is-unread p {
+  font-weight: 600;
+}
+
+.nav__notifications-list li.is-unread .nav__notifications-icon {
+  position: relative;
+}
+
+.nav__notifications-list li.is-unread .nav__notifications-icon::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: -1px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c0392b;
+  border: 2px solid #fff;
+}
+
 .nav__notifications-icon {
   display: inline-flex;
   align-items: center;
@@ -222,6 +272,15 @@
   padding: 20px 10px;
   color: var(--black-60);
   font-size: 0.8rem;
+  text-align: center;
+}
+
+.nav__notifications-foot {
+  margin: 4px 10px 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--black-50);
+  color: var(--black-60);
+  font-size: 0.68rem;
   text-align: center;
 }
 
@@ -435,6 +494,18 @@ html {
     gap: 18px;
   }
 
+  /* Anchor the panel to the navbar (not the bell) so it stays inside the
+     viewport now that the bell sits next to the avatar/toggle controls. */
+  .nav__notification-wrap {
+    position: static;
+  }
+
+  .nav__notifications {
+    top: calc(100% + 12px);
+    right: 20px;
+    width: min(340px, calc(100vw - 40px));
+  }
+
   .nav__toggle {
     display: flex;
   }
@@ -455,6 +526,11 @@ html {
 
   .nav__notification {
     font-size: 20px;
+  }
+
+  .nav__notifications {
+    right: 16px;
+    width: calc(100vw - 32px);
   }
 
   .nav__toggle {

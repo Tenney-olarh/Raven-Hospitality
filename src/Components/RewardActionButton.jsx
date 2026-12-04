@@ -15,10 +15,13 @@ export default function RewardActionButton({ children, label = "service" }) {
     setState("saving");
 
     const result = await awardServicePoints(user, user?.email);
-    pushNotification({
-      message: serviceRewardMessage(result, label),
-      type: "rewards",
-    });
+    await pushNotification(
+      {
+        message: serviceRewardMessage(result, label),
+        type: "rewards",
+      },
+      user
+    );
     setState("earned");
   };
 

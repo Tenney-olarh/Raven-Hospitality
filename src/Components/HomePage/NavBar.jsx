@@ -137,7 +137,6 @@ function Navbar({ menu, notifications = [], onMarkRead }) {
             onClick={() => {
               setIsNotificationsOpen((open) => !open);
               setIsUserMenuOpen(false);
-              if (!isNotificationsOpen) onMarkRead?.();
             }}
           >
             <FiBell />
@@ -150,11 +149,22 @@ function Navbar({ menu, notifications = [], onMarkRead }) {
             <div className="nav__notifications" role="menu">
               <div className="nav__notifications-head">
                 <p>Notifications</p>
-                {notifications.length > 0 && (
-                  <span className="nav__notifications-count">
-                    {notifications.length}
-                  </span>
-                )}
+                <div className="nav__notifications-head-actions">
+                  {unreadCount > 0 && (
+                    <button
+                      type="button"
+                      className="nav__notifications-mark"
+                      onClick={onMarkRead}
+                    >
+                      Mark all read
+                    </button>
+                  )}
+                  {notifications.length > 0 && (
+                    <span className="nav__notifications-count">
+                      {notifications.length}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {notifications.length === 0 ? (
@@ -162,22 +172,30 @@ function Navbar({ menu, notifications = [], onMarkRead }) {
                   No notifications yet.
                 </p>
               ) : (
-                <ul className="nav__notifications-list">
-                  {notifications.map((item) => (
-                    <li key={item.id}>
-                      <span
-                        className="nav__notifications-icon"
-                        aria-hidden="true"
+                <>
+                  <ul className="nav__notifications-list">
+                    {notifications.map((item) => (
+                      <li
+                        key={item.id}
+                        className={item.read ? undefined : "is-unread"}
                       >
-                        <FiBell />
-                      </span>
-                      <div>
-                        <p>{item.message}</p>
-                        <span>{formatNotificationTime(item.createdAt)}</span>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
+                        <span
+                          className="nav__notifications-icon"
+                          aria-hidden="true"
+                        >
+                          <FiBell />
+                        </span>
+                        <div>
+                          <p>{item.message}</p>
+                          <span>{formatNotificationTime(item.createdAt)}</span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="nav__notifications-foot">
+                    Synced to your account · cleared after 7 days.
+                  </p>
+                </>
               )}
             </div>
           )}
