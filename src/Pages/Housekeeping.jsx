@@ -1,4 +1,5 @@
 import "./Housekeeping.css"
+import RewardActionButton from "../Components/RewardActionButton"
 
 function Housekeeping() {
   const services = [
@@ -96,7 +97,7 @@ function Housekeeping() {
               <div className="house-bottom">
                 <span className="price">{item.price}</span>
                 <span className="house-name">{item.name}</span>
-                <button>REQUEST →</button>
+                <RewardActionButton label="housekeeping request">REQUEST →</RewardActionButton>
               </div>
             </div>
 

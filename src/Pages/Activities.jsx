@@ -1,4 +1,5 @@
 import "./Activities.css"
+import RewardActionButton from "../Components/RewardActionButton"
 
 function Activities() {
   const activities = [
@@ -96,7 +97,7 @@ function Activities() {
               <div className="activity-bottom">
                 <span className="price">{item.price}</span>
                 <span className="activity-name">{item.name}</span>
-                <button>BOOK NOW →</button>
+                <RewardActionButton label="activity booking">BOOK NOW →</RewardActionButton>
               </div>
             </div>
 

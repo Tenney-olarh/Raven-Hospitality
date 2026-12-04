@@ -154,6 +154,19 @@
   color: #1c1a17;
 }
 
+.manage-stay__danger {
+  background-color: #a63d2f;
+}
+
+.manage-stay__danger:not(:disabled):hover {
+  background-color: #8f2f22;
+}
+
+.manage-stay__danger:disabled {
+  background-color: #c9a49e;
+  cursor: not-allowed;
+}
+
 .manage-stay__note {
   margin-top: 14px;
   padding: 14px;

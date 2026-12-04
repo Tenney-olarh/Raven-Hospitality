@@ -69,6 +69,21 @@
   color: #8f5a00;
 }
 
+.booking-confirmation__rewards {
+  display: inline-block;
+  margin: 14px auto 0;
+  padding: 10px 16px;
+  border: 1px solid rgba(184, 156, 78, 0.35);
+  border-radius: 999px;
+  background: rgba(184, 156, 78, 0.12);
+  color: #6b5118;
+  font-size: 0.92rem;
+}
+
+.booking-confirmation__rewards strong {
+  color: #1c1a17;
+}
+
 .booking-confirmation__content {
   padding: 0 40px 40px;
   display: grid;

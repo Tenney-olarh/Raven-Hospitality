@@ -39,3 +39,20 @@ export function saveNotifications(items) {
     // Storage can be unavailable (private mode, quota); keep them in memory.
   }
 }
+
+// Add a notification from anywhere (payments, services, rewards) so it is
+// waiting in the bell when the guest next opens the dashboard.
+export function pushNotification({ message, type = "info", id }) {
+  const item = {
+    id:
+      id ??
+      `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    message,
+    createdAt: Date.now(),
+    read: false,
+    type,
+  };
+
+  saveNotifications([item, ...loadNotifications()]);
+  return item;
+}

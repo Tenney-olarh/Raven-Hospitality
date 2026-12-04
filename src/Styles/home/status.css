@@ -261,6 +261,137 @@
   color: var(--color1);
 }
 
+/* Four-tier progress: Gold → Platinum → Diamond → Black */
+.tier-track {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  position: relative;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tier-track::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  left: 12%;
+  right: 12%;
+  height: 1px;
+  background: hsla(0, 0%, 100%, 0.16);
+}
+
+.tier-track__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  text-align: center;
+}
+
+.tier-track__dot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  border: 1px solid hsla(0, 0%, 100%, 0.38);
+  border-radius: 50%;
+  background: hsla(0, 0%, 7%, 1);
+}
+
+.tier-track__item.is-reached .tier-track__dot {
+  border-color: var(--color1);
+  background-color: var(--color1);
+}
+
+.tier-track__name {
+  font-family: var(--font4);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: hsla(0, 0%, 100%, 0.45);
+}
+
+.tier-track__item.is-current .tier-track__name {
+  color: var(--color1);
+}
+
+.tier-track__min {
+  font-family: var(--font4);
+  font-size: 8px;
+  line-height: 1.2;
+  letter-spacing: 0.4px;
+  color: hsla(0, 0%, 100%, 0.35);
+}
+
+.reward__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 14px;
+  font-family: var(--font4);
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: hsla(0, 0%, 100%, 0.45);
+}
+
+.point__benefit {
+  display: inline-block;
+  margin-top: 14px;
+}
+
+/* Black is the highest tier: the card turns solid #b89c4e. */
+.reward--black {
+  background-color: #b89c4e;
+}
+
+.reward--black .reward__title,
+.reward--black .reward__user-name,
+.reward--black .point__total,
+.reward--black .point__count,
+.reward--black .point__remainder,
+.reward--black .reward__legend,
+.reward--black .tier-track__min {
+  color: hsla(28, 18%, 12%, 0.75);
+}
+
+.reward--black .reward__title,
+.reward--black .point__count,
+.reward--black .point__benefit,
+.reward--black .tier-track__item.is-current .tier-track__name {
+  color: #1c1a17;
+}
+
+.reward--black .point__status-bar {
+  background: hsla(28, 18%, 12%, 0.18);
+}
+
+.reward--black .point__progress {
+  background-color: #1c1a17;
+}
+
+.reward--black .tier-track::before {
+  background: hsla(28, 18%, 12%, 0.28);
+}
+
+.reward--black .tier-track__dot {
+  border-color: hsla(28, 18%, 12%, 0.4);
+  background-color: #b89c4e;
+}
+
+.reward--black .tier-track__item.is-reached .tier-track__dot {
+  border-color: #1c1a17;
+  background-color: #1c1a17;
+}
+
+.reward--black .tier-track__name {
+  color: hsla(28, 18%, 12%, 0.65);
+}
+
 /* Responsive status & rewards */
 @media (max-width: 1200px) {
   .status {

@@ -1,4 +1,5 @@
 import "./Food.css"
+import RewardActionButton from "../Components/RewardActionButton"
 
 function Food() {
   const foodItems = [
@@ -86,7 +87,7 @@ function Food() {
               <div className="food-bottom">
                 <span className="price">{item.price}</span>
                 <span className="food-name">{item.name}</span>
-                <button>ORDER NOW →</button>
+                <RewardActionButton label="food order">ORDER NOW →</RewardActionButton>
               </div>
             </div>
 

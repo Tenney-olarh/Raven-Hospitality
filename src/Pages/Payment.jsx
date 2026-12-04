@@ -20,6 +20,11 @@ import {
   isBookingServiceUnavailable,
   saveDemoBooking,
 } from "../lib/demo-bookings.js";
+import {
+  awardBookingPoints,
+  bookingRewardMessage,
+} from "../lib/rewards.js";
+import { pushNotification } from "../lib/notifications.js";
 import { useAuth } from "../context/auth-context.js";
 import "../Styles/payment.css";
 import logo from "../assets/logo.svg";
@@ -148,9 +153,15 @@ export default function Payment() {
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
+      const rewards = await awardBookingPoints(nights, user, guestEmail);
+      pushNotification({
+        message: bookingRewardMessage(rewards, nights),
+        type: "rewards",
+      });
+
       navigate("/booking/confirmation", {
         replace: true,
-        state: { booking: data.booking, email: data.email },
+        state: { booking: data.booking, email: data.email, rewards },
       });
     } catch (err) {
       console.error("Booking failed", err);
@@ -175,12 +186,19 @@ export default function Payment() {
           })
         );
 
+        const rewards = await awardBookingPoints(nights, user, guestEmail);
+        pushNotification({
+          message: bookingRewardMessage(rewards, nights),
+          type: "rewards",
+        });
+
         navigate("/booking/confirmation", {
           replace: true,
           state: {
             booking: demoBooking,
             email: { sent: false, reason: "demo" },
             demo: true,
+            rewards,
           },
         });
         return;

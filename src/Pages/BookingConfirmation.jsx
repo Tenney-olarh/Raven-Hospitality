@@ -3,6 +3,7 @@ import Navbar from "../Components/Landing/Navbar";
 import Footer from "../Components/Footer/Footer";
 import { useAuth } from "../context/auth-context";
 import { formatCurrency, formatDate, pluralize } from "../utils/booking";
+import { formatPoints } from "../lib/rewards";
 import "../Styles/booking-confirmation.css";
 
 function BookingConfirmation() {
@@ -10,6 +11,7 @@ function BookingConfirmation() {
   const { user } = useAuth();
   const booking = location.state?.booking;
   const emailResult = location.state?.email;
+  const rewards = location.state?.rewards;
   const isDemo = Boolean(location.state?.demo || booking?.demo);
 
   if (!booking) {
@@ -42,6 +44,15 @@ function BookingConfirmation() {
             <p className="booking-confirmation__lede">
               Confirmation code <strong>{booking.confirmation_code}</strong>
             </p>
+            {rewards && (
+              <p className="booking-confirmation__rewards">
+                You earned <strong>{formatPoints(rewards.delta)} points</strong>{" "}
+                — {formatPoints(rewards.points)} total.
+                {rewards.tierUp
+                  ? ` Welcome to ${rewards.tier.label} tier.`
+                  : ""}
+              </p>
+            )}
             {isDemo ? (
               <p className="booking-confirmation__email-status booking-confirmation__email-status--warn">
                 Demo booking saved in this browser. Deploy the{" "}

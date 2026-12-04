@@ -1,4 +1,5 @@
 import "./Spa.css"
+import RewardActionButton from "../Components/RewardActionButton"
 
 function Spa() {
   const spaServices = [
@@ -85,7 +86,7 @@ function Spa() {
               <div className="spa-bottom">
                 <span className="price">{item.price}</span>
                 <span className="spa-name">{item.name}</span>
-                <button>BOOK NOW →</button>
+                <RewardActionButton label="spa booking">BOOK NOW →</RewardActionButton>
               </div>
             </div>
 

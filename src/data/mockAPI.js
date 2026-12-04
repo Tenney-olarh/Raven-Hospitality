@@ -9,7 +9,7 @@ export function fetchUserData() {
         lastName,
         fullName: `${firstName} ${lastName}`,
         point: "42,850",
-        remainingPoint: "7,150",
+        remainingPoint: "22,150",
         tier: "GOLD",
         nextTier: "PLATINUM",
         confirmationID: "RVN8829-24",

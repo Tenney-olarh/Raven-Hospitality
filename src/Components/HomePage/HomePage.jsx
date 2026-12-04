@@ -5,7 +5,7 @@ import Offer from "./Offers";
 import Status from "./Status";
 import Hero from "./Hero";
 import Footer from "../Footer/Footer";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { FiHash, FiKey } from "react-icons/fi";
 import { fetchUserData } from "../../data/mockAPI";
@@ -19,6 +19,17 @@ import {
   pruneNotifications,
   saveNotifications,
 } from "../../lib/notifications";
+import {
+  awardBookingPoints,
+  awardServicePoints,
+  bookingRewardMessage,
+  cancellationRewardMessage,
+  fetchRewardPoints,
+  getRewardState,
+  loadRewardPoints,
+  penaliseCancellation,
+  serviceRewardMessage,
+} from "../../lib/rewards";
 import SecureReveal, { DigitalKeyCard } from "./SecureReveal";
 import ConciergeMenu from "./ConciergeMenu";
 import ManageStay from "./ManageStay";
@@ -35,7 +46,40 @@ function HomePage() {
     loadNotifications()
   );
   const [bookedConcierge, setBookedConcierge] = useState([]);
+  const [rewardPoints, setRewardPoints] = useState(() =>
+    loadRewardPoints(user?.email)
+  );
   const closeReveal = useCallback(() => setReveal(null), []);
+  const rewardScope = user?.email?.toLowerCase() || "";
+  const rewardVersion = useRef(0);
+
+  const applyReward = useCallback((reward) => {
+    rewardVersion.current += 1;
+    setRewardPoints(reward.points);
+  }, []);
+
+  // Load the local cache immediately, then sync the account balance from
+  // Supabase so points follow the guest across devices.
+  useEffect(() => {
+    let active = true;
+    const version = rewardVersion.current;
+
+    setRewardPoints(loadRewardPoints(rewardScope));
+
+    fetchRewardPoints(user)
+      .then((points) => {
+        if (active && rewardVersion.current === version) {
+          setRewardPoints(points);
+        }
+      })
+      .catch(() => {
+        // Keep the cached balance when the account cannot be reached.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [user, rewardScope]);
 
   const markNotificationsRead = useCallback(() => {
     setNotifications((items) =>
@@ -58,48 +102,67 @@ function HomePage() {
     return () => window.clearInterval(timer);
   }, []);
 
-  const handleReservationRequest = useCallback((reservation) => {
-    setNotifications((items) => [
-      {
-        id: `reservation-${reservation.reference}-${Date.now()}`,
-        message: reservation.message,
-        createdAt: Date.now(),
-        read: false,
-        type: "reservation",
-      },
-      ...items,
-    ]);
-  }, []);
+  const handleReservationRequest = useCallback(
+    async (reservation) => {
+      const reward = await awardServicePoints(user, rewardScope);
+      applyReward(reward);
 
-  const handleBookConcierge = useCallback((person) => {
-    setBookedConcierge((ids) =>
-      ids.includes(person.id) ? ids : [...ids, person.id]
-    );
-
-    setNotifications((items) => {
-      if (items.some((item) => item.personId === person.id)) return items;
-
-      return [
+      setNotifications((items) => [
         {
-          id: `${person.id}-${Date.now()}`,
-          personId: person.id,
-          message: `${person.name} is on their way.`,
+          id: `reservation-${reservation.reference}-${Date.now()}`,
+          message: `${reservation.message} ${serviceRewardMessage(
+            reward,
+            "reservation"
+          )}`,
           createdAt: Date.now(),
           read: false,
+          type: "reservation",
         },
         ...items,
-      ];
-    });
-  }, []);
+      ]);
+    },
+    [applyReward, rewardScope, user]
+  );
 
-  const pushStayNotification = useCallback((message) => {
+  const handleBookConcierge = useCallback(
+    async (person) => {
+      if (bookedConcierge.includes(person.id)) return;
+      if (notifications.some((item) => item.personId === person.id)) return;
+
+      setBookedConcierge((ids) => [...ids, person.id]);
+
+      const reward = await awardServicePoints(user, rewardScope);
+      applyReward(reward);
+
+      setNotifications((items) => {
+        if (items.some((item) => item.personId === person.id)) return items;
+
+        return [
+          {
+            id: `${person.id}-${Date.now()}`,
+            personId: person.id,
+            message: `${person.name} is on their way. ${serviceRewardMessage(
+              reward,
+              "concierge booking"
+            )}`,
+            createdAt: Date.now(),
+            read: false,
+          },
+          ...items,
+        ];
+      });
+    },
+    [applyReward, bookedConcierge, notifications, rewardScope, user]
+  );
+
+  const pushStayNotification = useCallback((message, type = "stay") => {
     setNotifications((items) => [
       {
-        id: `stay-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        id: `${type}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         message,
         createdAt: Date.now(),
         read: false,
-        type: "stay",
+        type,
       },
       ...items,
     ]);
@@ -161,15 +224,22 @@ function HomePage() {
     async ({ booking, updates, newCheckOut, extraNights, extraTotal }) => {
       await persistBookingUpdate(booking, updates);
 
+      const reward = await awardBookingPoints(extraNights, user, rewardScope);
+      applyReward(reward);
+
       pushStayNotification(
         `Your stay at ${booking.stay_title} was extended by ${extraNights} night${
           extraNights === 1 ? "" : "s"
         }. New checkout: ${formatDate(
           newCheckOut
-        )}. Extra charge: ${formatCurrency(extraTotal)}.`
+        )}. Extra charge: ${formatCurrency(extraTotal)}. ${bookingRewardMessage(
+          reward,
+          extraNights
+        )}`,
+        "rewards"
       );
     },
-    [persistBookingUpdate, pushStayNotification]
+    [applyReward, persistBookingUpdate, pushStayNotification, rewardScope, user]
   );
 
   const handleEarlyDeparture = useCallback(
@@ -185,6 +255,26 @@ function HomePage() {
       );
     },
     [persistBookingUpdate, pushStayNotification]
+  );
+
+  const handleCancelStay = useCallback(
+    async ({ booking, updates, nights }) => {
+      await persistBookingUpdate(booking, updates);
+
+      const reward = await penaliseCancellation(nights, user, rewardScope);
+      applyReward(reward);
+
+      pushStayNotification(
+        `Your booking at ${booking.stay_title} has been cancelled. ${cancellationRewardMessage(
+          reward,
+          nights
+        )}`,
+        "rewards"
+      );
+
+      return reward;
+    },
+    [applyReward, persistBookingUpdate, pushStayNotification, rewardScope, user]
   );
 
   useEffect(() => {
@@ -269,7 +359,6 @@ function HomePage() {
   const activeBooking =
     confirmedBookings.find((booking) => booking.check_out >= today) ??
     confirmedBookings[0] ??
-    bookings[0] ??
     null;
 
   const statusBooking = activeBooking
@@ -290,11 +379,13 @@ function HomePage() {
         image: "/room1.webp",
       };
 
-  // Only confirmed stays can be extended or ended early.
+  // Only confirmed stays can be extended, ended early, or cancelled.
   const manageBooking =
     activeBooking && activeBooking.payment_status === "confirmed"
       ? activeBooking
       : null;
+
+  const rewards = getRewardState(rewardPoints);
 
   const menu = [
     { id: 1, name: "Food", path: "/services/food" },
@@ -334,10 +425,12 @@ function HomePage() {
         />
         <Status
           userFullName={fullName}
-          pointCount={profile.point}
-          remainingPoints={profile.remainingPoint}
-          tier={profile.tier}
-          nextTier={profile.nextTier}
+          pointCount={rewards.points}
+          remainingPoints={rewards.remaining}
+          tier={rewards.tier.label}
+          nextTier={rewards.nextTier?.label ?? "Black"}
+          progress={rewards.progress}
+          isBlack={rewards.isBlack}
           hotelName={statusBooking.hotelName}
           roomType={statusBooking.roomType}
           confirmationID={statusBooking.confirmationID}
@@ -377,6 +470,7 @@ function HomePage() {
         email={user?.email}
         onExtend={handleExtendStay}
         onDepartEarly={handleEarlyDeparture}
+        onCancel={handleCancelStay}
       />
 
       <SecureReveal

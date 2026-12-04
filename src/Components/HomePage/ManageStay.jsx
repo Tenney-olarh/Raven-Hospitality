@@ -9,9 +9,14 @@ import {
   FiLock,
   FiLogOut,
   FiX,
+  FiXCircle,
 } from "react-icons/fi";
 import { isSupabaseConfigured, supabase } from "../../lib/supabase";
 import { getAuthErrorMessage } from "../../utils/auth";
+import {
+  CANCELLATION_PENALTY_PER_NIGHT,
+  formatPoints,
+} from "../../lib/rewards";
 import {
   addDays,
   formatCurrency,
@@ -59,6 +64,7 @@ export default function ManageStay({
   email,
   onExtend,
   onDepartEarly,
+  onCancel,
 }) {
   const [view, setView] = useState("menu");
   const [newCheckOut, setNewCheckOut] = useState(
@@ -71,6 +77,7 @@ export default function ManageStay({
     number: "",
   });
   const [agreed, setAgreed] = useState(false);
+  const [cancelAgreed, setCancelAgreed] = useState(false);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
@@ -132,6 +139,16 @@ export default function ManageStay({
   const unusedTaxes = Math.round(unusedRoom * 0.12);
   const unusedTotal = unusedRoom + unusedTaxes;
   const refund = Math.round(unusedTotal * 0.55);
+
+  const cancelNights = booking
+    ? Math.max(
+        1,
+        Number(booking.nights) ||
+          nightsBetweenDates(booking.check_in, booking.check_out)
+      )
+    : 0;
+  const cancelPenalty = cancelNights * CANCELLATION_PENALTY_PER_NIGHT;
+  const cancelAvailable = Boolean(booking && booking.check_out >= todayISO());
 
   const extraNights =
     booking && newCheckOut
@@ -288,6 +305,41 @@ export default function ManageStay({
     }
   };
 
+  const handleCancelBooking = async () => {
+    if (loading) return;
+
+    if (!cancelAgreed) {
+      setError("Please confirm that you want to cancel this booking.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const updates = { payment_status: "cancelled" };
+      const reward = await onCancel?.({
+        booking,
+        updates,
+        nights: cancelNights,
+      });
+
+      setResult({
+        type: "cancel",
+        nights: cancelNights,
+        points: reward?.points ?? 0,
+        deducted: Math.abs(Math.min(0, reward?.delta ?? 0)),
+      });
+      setView("success");
+    } catch (err) {
+      setError(
+        err?.message || "We couldn't cancel this booking. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return createPortal(
     <div
       className="concierge manage-stay"
@@ -312,7 +364,7 @@ export default function ManageStay({
           <FiX aria-hidden="true" />
         </button>
 
-        {!booking && (
+        {!booking && !result && (
           <>
             <Header
               eyebrow="Your stay"
@@ -372,6 +424,28 @@ export default function ManageStay({
                   <small>
                     Check out before {formatDate(booking.check_out)}. 55% of the
                     unused stay is refunded.
+                  </small>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className="concierge-option"
+                onClick={() => {
+                  resetError();
+                  setCancelAgreed(false);
+                  setView("cancel");
+                }}
+              >
+                <span className="concierge-option__icon">
+                  <FiXCircle aria-hidden="true" />
+                </span>
+                <span className="concierge-option__text">
+                  <strong>Cancel booking</strong>
+                  <small>
+                    Cancel this stay. {formatPoints(cancelPenalty)} points will
+                    be deducted ({cancelNights} ×{" "}
+                    {formatPoints(CANCELLATION_PENALTY_PER_NIGHT)} per night).
                   </small>
                 </span>
               </button>
@@ -618,6 +692,109 @@ export default function ManageStay({
           </>
         )}
 
+        {booking && view === "cancel" && (
+          <>
+            <Header
+              onBack={() => {
+                resetError();
+                setView("menu");
+              }}
+              eyebrow="Cancel booking"
+              title="Cancel this stay?"
+              subtitle={`${booking.stay_title} · ${formatDate(
+                booking.check_in
+              )} – ${formatDate(booking.check_out)}`}
+            />
+
+            {!cancelAvailable ? (
+              <>
+                <div className="manage-stay__warning">
+                  <FiAlertTriangle aria-hidden="true" />
+                  <span>
+                    This booking can no longer be cancelled because the stay has
+                    ended.
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="concierge-primary"
+                  onClick={() => setView("menu")}
+                >
+                  Back
+                </button>
+              </>
+            ) : (
+              <>
+                <div className="manage-stay__summary">
+                  <div className="manage-stay__row">
+                    <span>Nights booked</span>
+                    <strong>{cancelNights}</strong>
+                  </div>
+                  <div className="manage-stay__row">
+                    <span>Penalty rate</span>
+                    <strong>
+                      −{formatPoints(CANCELLATION_PENALTY_PER_NIGHT)} / night
+                    </strong>
+                  </div>
+                  <div className="manage-stay__row manage-stay__row--total">
+                    <span>Points deducted</span>
+                    <strong>−{formatPoints(cancelPenalty)}</strong>
+                  </div>
+                </div>
+
+                <div className="manage-stay__warning">
+                  <FiAlertTriangle aria-hidden="true" />
+                  <span>
+                    Cancelling removes {formatPoints(cancelPenalty)} points from
+                    your rewards balance and may lower your tier.
+                  </span>
+                </div>
+
+                <label className="manage-stay__check">
+                  <input
+                    type="checkbox"
+                    checked={cancelAgreed}
+                    onChange={(event) => {
+                      setCancelAgreed(event.target.checked);
+                      setError("");
+                    }}
+                  />
+                  <span>
+                    I understand this booking will be cancelled and{" "}
+                    {formatPoints(cancelPenalty)} points will be deducted.
+                  </span>
+                </label>
+
+                {error && (
+                  <div className="manage-stay__error" role="alert">
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="concierge-primary manage-stay__danger"
+                  onClick={handleCancelBooking}
+                  disabled={loading || !cancelAgreed}
+                >
+                  {loading ? "Cancelling..." : "Cancel my booking"}
+                </button>
+
+                <button
+                  type="button"
+                  className="manage-stay__text-button"
+                  onClick={() => {
+                    resetError();
+                    setView("menu");
+                  }}
+                >
+                  Keep my stay
+                </button>
+              </>
+            )}
+          </>
+        )}
+
         {booking && view === "confirm" && (
           <>
             <Header
@@ -782,19 +959,23 @@ export default function ManageStay({
           </>
         )}
 
-        {booking && view === "success" && result && (
+        {view === "success" && result && (
           <>
             <Header
               eyebrow="Confirmed"
               title={
                 result.type === "extend"
                   ? "Stay extended"
-                  : "Early departure confirmed"
+                  : result.type === "departure"
+                  ? "Early departure confirmed"
+                  : "Booking cancelled"
               }
               subtitle={
                 result.type === "extend"
                   ? "Your new checkout date has been saved."
-                  : "Your refund request has been recorded."
+                  : result.type === "departure"
+                  ? "Your refund request has been recorded."
+                  : "Your stay has been cancelled."
               }
             />
 
@@ -814,7 +995,7 @@ export default function ManageStay({
                     <strong>{formatCurrency(result.extraTotal)}</strong>
                   </div>
                 </>
-              ) : (
+              ) : result.type === "departure" ? (
                 <>
                   <div className="manage-stay__row">
                     <span>New departure</span>
@@ -832,13 +1013,30 @@ export default function ManageStay({
                     </strong>
                   </div>
                 </>
+              ) : (
+                <>
+                  <div className="manage-stay__row">
+                    <span>Nights cancelled</span>
+                    <strong>{result.nights}</strong>
+                  </div>
+                  <div className="manage-stay__row">
+                    <span>Points deducted</span>
+                    <strong>−{formatPoints(result.deducted)}</strong>
+                  </div>
+                  <div className="manage-stay__row manage-stay__row--total">
+                    <span>Rewards balance</span>
+                    <strong>{formatPoints(result.points)}</strong>
+                  </div>
+                </>
               )}
             </div>
 
             <p className="manage-stay__note">
               {result.type === "extend"
                 ? "The extra charge will be applied to your stay."
-                : "Your refund is being processed and should arrive within 5–7 business days."}
+                : result.type === "departure"
+                ? "Your refund is being processed and should arrive within 5–7 business days."
+                : "The points deduction is already reflected in your rewards balance."}
             </p>
 
             <button type="button" className="concierge-primary" onClick={onClose}>
