@@ -90,9 +90,17 @@ function HomePage() {
     setRewardPoints(loadRewardPoints(rewardScope));
 
     fetchRewardPoints(user)
-      .then((points) => {
-        if (active && rewardVersion.current === version) {
-          setRewardPoints(points);
+      .then((result) => {
+        if (!active || rewardVersion.current !== version) return;
+
+        setRewardPoints(result.points);
+
+        // A brand-new account receives the starter bonus and a welcome
+        // notification; show it in the bell immediately.
+        if (result.notification) {
+          setNotifications((items) =>
+            mergeNotification(items, result.notification)
+          );
         }
       })
       .catch(() => {
