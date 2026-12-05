@@ -3,7 +3,15 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import "./ServiceLayout.css"
 import "../../Styles/home/nav.css"
 import logo from "../../assets/logo.svg"
-import { FaUtensils, FaCocktail, FaSpa, FaBroom, FaSwimmer, FaBars } from "react-icons/fa"
+import {
+  FaUtensils,
+  FaCocktail,
+  FaSpa,
+  FaBroom,
+  FaSwimmer,
+  FaChevronLeft,
+  FaChevronRight,
+} from "react-icons/fa"
 import { FiBell } from "react-icons/fi"
 import Footer from "../../Components/Footer/Footer"
 import { useAuth } from "../../context/auth-context"
@@ -13,6 +21,7 @@ import { getDigitalKey } from "../../utils/digital-key"
 import { todayISO } from "../../utils/booking"
 import { useNotifications } from "../../hooks/useNotifications"
 import { formatNotificationTime } from "../../lib/notifications"
+import Tooltip from "../../Components/Tooltip/Tooltip"
 
 const SERVICES = [
   {
@@ -199,22 +208,68 @@ function ServiceLayout() {
      <div className="dashboards">
 
       {/* SIDEBAR */}
-      <div className={`sidebar ${isOpen ? "open" : "closed"}`}>
-        <div className="room-info">
-          <h2>Welcome {firstName}</h2>
-        <h6>{roomNumber ? `Room ${roomNumber}` : "No room assigned"}</h6>
-       <p>{roomType}</p>
-       </div>
+      <div
+        id="service-sidebar"
+        className={`sidebar ${isOpen ? "open" : "closed"}`}
+      >
+        {/* Logo doubles as the sidebar toggle: full logo when expanded, the
+            symbol when collapsed. Hovering reveals the collapse/expand icon. */}
+        <Tooltip label={isOpen ? "Collapse sidebar" : "Expand sidebar"}>
+          <button
+            type="button"
+            className="sidebar__logo"
+            onClick={() => setIsopen((prev) => !prev)}
+            aria-label={isOpen ? "Collapse sidebar" : "Expand sidebar"}
+            aria-expanded={isOpen}
+            aria-controls="service-sidebar"
+          >
+            <img className="sidebar__logo-img" src={logo} alt="Raven" />
+            <span className="sidebar__logo-action" aria-hidden="true">
+              {isOpen ? <FaChevronLeft /> : <FaChevronRight />}
+            </span>
+          </button>
+        </Tooltip>
 
-       <ul>
-        {SERVICES.map((service) => (
-          <li key={service.id}>
-            <NavLink to={service.path}>
-              <service.Icon /> {service.name}
-            </NavLink>
-          </li>
-        ))}
+        <ul>
+          {SERVICES.map((service) => (
+            <li key={service.id}>
+              <Tooltip
+                key={isOpen ? "open" : "closed"}
+                label={service.name}
+                placement="right"
+                disabled={isOpen}
+                block
+              >
+                <NavLink to={service.path} aria-label={service.name}>
+                  <service.Icon />
+                  <span className="sidebar__label">{service.name}</span>
+                </NavLink>
+              </Tooltip>
+            </li>
+          ))}
         </ul>
+
+        {/* Room details sit at the bottom of the sidebar. When the sidebar is
+            collapsed only a compact room-number badge is shown. */}
+        <Tooltip
+          key={isOpen ? "room-open" : "room-closed"}
+          label={`${fullName} · ${
+            roomNumber ? `Room ${roomNumber}` : "No room assigned"
+          } · ${roomType}`}
+          placement="right"
+          disabled={isOpen}
+          block
+          className="sidebar__room-trigger"
+        >
+          <div className="room-info">
+            <h2>Welcome {firstName}</h2>
+            <h6>{roomNumber ? `Room ${roomNumber}` : "No room assigned"}</h6>
+            <p>{roomType}</p>
+            <span className="room-info__badge" aria-hidden="true">
+              {roomNumber || "—"}
+            </span>
+          </div>
+        </Tooltip>
       </div>
 
       {/* MAIN */}
@@ -222,17 +277,6 @@ function ServiceLayout() {
 
         {/* NAVBAR */}
         <div className="servnavbar">
-          <button
-            className="servnav-toggle"
-            onClick={() => setIsopen((prev) => !prev)}
-            aria-label="Toggle sidebar"
-            aria-expanded={isOpen}
-          >
-            <FaBars />
-          </button>
-           <div className="servnav-logo">
-             <Link to="/"> <img src={logo} alt="Raven Logo" /></Link> 
-           </div>
          <div className="servnav-centre" ref={searchRef}>
            <div className="servnav-search">
              <input
@@ -359,19 +403,20 @@ function ServiceLayout() {
              </div>
 
              {/* Account */}
-             <Link
-               to="/home"
-               className="nav__avatar-button"
-               aria-label={`Go to dashboard for ${fullName}`}
-               title={fullName}
-             >
-               <span
-                 className="nav__avatar nav__avatar--initials"
-                 aria-hidden="true"
+             <Tooltip label={fullName} placement="bottom">
+               <Link
+                 to="/home"
+                 className="nav__avatar-button"
+                 aria-label={`Go to dashboard for ${fullName}`}
                >
-                 {initials}
-               </span>
-             </Link>
+                 <span
+                   className="nav__avatar nav__avatar--initials"
+                   aria-hidden="true"
+                 >
+                   {initials}
+                 </span>
+               </Link>
+             </Tooltip>
           </div>
         </div>
 
