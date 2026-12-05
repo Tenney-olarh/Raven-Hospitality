@@ -35,7 +35,6 @@ function HomePage() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
   const [bookings, setBookings] = useState([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [reveal, setReveal] = useState(null);
   const { notifications, addNotification, markAllRead, mergeIncoming } =
@@ -53,13 +52,11 @@ function HomePage() {
     setRewardPoints(reward.points);
   }, []);
 
-  // Load the local cache immediately, then sync the account balance from
-  // Supabase so points follow the guest across devices.
+  // Sync the account balance from the cache/Supabase so points follow the
+  // guest across devices. The initial state already loads the local cache.
   useEffect(() => {
     let active = true;
     const version = rewardVersion.current;
-
-    setRewardPoints(loadRewardPoints(rewardScope));
 
     fetchRewardPoints(user)
       .then((result) => {
@@ -279,8 +276,6 @@ function HomePage() {
         setBookings(merged);
       } catch (err) {
         if (active) setError(err.message);
-      } finally {
-        if (active) setLoading(false);
       }
     }
 
@@ -290,27 +285,13 @@ function HomePage() {
     };
   }, []);
 
-  if (loading)
-    return (
-      <p
-        style={{
-          display: "flex",
-          fontSize: "34px",
-          alignItems: "center",
-          justifyContent: "center",
-          height: "100vh",
-        }}
-      >
-        Loading....
-      </p>
-    );
   if (error) return <p>{error}</p>;
 
   const metaName = user?.user_metadata?.full_name?.trim();
-  const fullName = metaName || user?.email || profile.fullName;
+  const fullName = metaName || user?.email || profile?.fullName || "Guest";
   const firstName = metaName
     ? metaName.split(/\s+/)[0]
-    : user?.email?.split("@")[0] || profile.firstName;
+    : user?.email?.split("@")[0] || profile?.firstName || "Guest";
 
   // Prefer the next confirmed stay that has not checked out yet, then fall
   // back to the most recent confirmed booking.
