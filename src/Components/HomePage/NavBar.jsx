@@ -2,18 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiBell, FiLogOut, FiMenu, FiX } from "react-icons/fi";
 import { useAuth } from "../../context/auth-context";
-
-function formatNotificationTime(timestamp) {
-  const minutes = Math.floor((Date.now() - timestamp) / 60000);
-
-  if (minutes < 1) return "Just now";
-  if (minutes < 60) return `${minutes} min ago`;
-
-  return new Date(timestamp).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
+import { formatNotificationTime } from "../../lib/notifications";
 
 function Navbar({ menu, notifications = [], onMarkRead }) {
   const navigate = useNavigate();

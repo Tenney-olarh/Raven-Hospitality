@@ -14,19 +14,7 @@ import { supabase } from "../../lib/supabase";
 import { readDemoBookings, updateDemoBooking } from "../../lib/demo-bookings";
 import { formatCurrency, formatDate, todayISO } from "../../utils/booking";
 import { getDigitalKey } from "../../utils/digital-key";
-import {
-  createNotification,
-  fetchNotifications,
-  getNotificationScope,
-  loadNotifications,
-  markAllNotificationsRead,
-  mergeNotification,
-  pruneNotifications,
-  saveNotification,
-  saveNotifications,
-  subscribeToNotifications,
-  subscribeToRemoteNotifications,
-} from "../../lib/notifications";
+import { useNotifications } from "../../hooks/useNotifications";
 import {
   awardBookingPoints,
   awardServicePoints,
@@ -50,10 +38,8 @@ function HomePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [reveal, setReveal] = useState(null);
-  const notificationScope = getNotificationScope(user);
-  const [notifications, setNotifications] = useState(() =>
-    loadNotifications(notificationScope)
-  );
+  const { notifications, addNotification, markAllRead, mergeIncoming } =
+    useNotifications(user);
   const [bookedConcierge, setBookedConcierge] = useState([]);
   const [rewardPoints, setRewardPoints] = useState(() =>
     loadRewardPoints(user?.email)
@@ -66,20 +52,6 @@ function HomePage() {
     rewardVersion.current += 1;
     setRewardPoints(reward.points);
   }, []);
-
-  // Show the notification immediately and sync it to the account in the
-  // background. Local-first keeps the dashboard responsive on slow networks.
-  const addNotification = useCallback(
-    (message, type = "stay", extra = {}) => {
-      const item = createNotification({ message, type, ...extra });
-      setNotifications((items) => [item, ...items]);
-      saveNotification(item, user).catch(() => {
-        // It stays cached and is uploaded on the next dashboard load.
-      });
-      return item;
-    },
-    [user]
-  );
 
   // Load the local cache immediately, then sync the account balance from
   // Supabase so points follow the guest across devices.
@@ -97,11 +69,7 @@ function HomePage() {
 
         // A brand-new account receives the starter bonus and a welcome
         // notification; show it in the bell immediately.
-        if (result.notification) {
-          setNotifications((items) =>
-            mergeNotification(items, result.notification)
-          );
-        }
+        if (result.notification) mergeIncoming(result.notification);
       })
       .catch(() => {
         // Keep the cached balance when the account cannot be reached.
@@ -110,114 +78,7 @@ function HomePage() {
     return () => {
       active = false;
     };
-  }, [user, rewardScope]);
-
-  const markNotificationsRead = useCallback(() => {
-    setNotifications((items) =>
-      items.some((item) => !item.read)
-        ? items.map((item) => (item.read ? item : { ...item, read: true }))
-        : items
-    );
-    markAllNotificationsRead(user).catch(() => {});
-  }, [user]);
-
-  // Show the local cache immediately, then merge the account history so
-  // notifications follow the guest across devices and browsers.
-  useEffect(() => {
-    let active = true;
-
-    setNotifications(loadNotifications(notificationScope));
-
-    fetchNotifications(user)
-      .then((items) => {
-        if (!active) return;
-        setNotifications((current) =>
-          current.reduce(
-            (merged, item) => mergeNotification(merged, item),
-            items
-          )
-        );
-      })
-      .catch(() => {
-        // Keep the cached history when the account cannot be reached.
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [user, notificationScope]);
-
-  // Keep the local cache in sync and drop anything older than a week.
-  useEffect(() => {
-    saveNotifications(notifications, notificationScope);
-  }, [notifications, notificationScope]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setNotifications((items) => pruneNotifications(items));
-    }, 60 * 60 * 1000);
-
-    return () => window.clearInterval(timer);
-  }, []);
-
-  // Another tab in this browser added history.
-  useEffect(
-    () =>
-      subscribeToNotifications(notificationScope, (items) => {
-        setNotifications((current) =>
-          items.reduce(
-            (merged, item) => mergeNotification(merged, item),
-            current
-          )
-        );
-      }),
-    [notificationScope]
-  );
-
-  // Another device or browser added or read a notification.
-  useEffect(
-    () =>
-      subscribeToRemoteNotifications(user, {
-        onUpsert: (item) =>
-          setNotifications((items) => mergeNotification(items, item)),
-        onDelete: (id) =>
-          setNotifications((items) =>
-            items.filter((entry) => entry.id !== id)
-          ),
-      }),
-    [user]
-  );
-
-  // Realtime can be unavailable; also refresh when the tab regains focus so
-  // history changed on another device is picked up.
-  useEffect(() => {
-    if (!user?.id) return undefined;
-
-    const refresh = () => {
-      if (document.visibilityState !== "visible") return;
-
-      fetchNotifications(user)
-        .then((items) => {
-          setNotifications((current) =>
-            current.reduce(
-              (merged, item) => mergeNotification(merged, item),
-              items
-            )
-          );
-        })
-        .catch(() => {
-          // Keep what is already on screen.
-        });
-    };
-
-    window.addEventListener("focus", refresh);
-    document.addEventListener("visibilitychange", refresh);
-
-    return () => {
-      window.removeEventListener("focus", refresh);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [user]);
+  }, [mergeIncoming, rewardScope, user]);
 
   const handleReservationRequest = useCallback(
     async (reservation) => {
@@ -515,7 +376,7 @@ function HomePage() {
       <Navbar
         menu={menu}
         notifications={notifications}
-        onMarkRead={markNotificationsRead}
+        onMarkRead={markAllRead}
       />
       <main>
         <Hero

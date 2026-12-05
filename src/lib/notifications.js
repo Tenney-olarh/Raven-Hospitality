@@ -9,6 +9,18 @@ import { supabase } from "./supabase";
 
 export const NOTIFICATION_TTL = 7 * 24 * 60 * 60 * 1000;
 
+export function formatNotificationTime(timestamp) {
+  const minutes = Math.floor((Date.now() - timestamp) / 60000);
+
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+
+  return new Date(timestamp).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 const STORAGE_KEY = "raven-hospitality-notifications";
 const TABLE = "notifications";
 
