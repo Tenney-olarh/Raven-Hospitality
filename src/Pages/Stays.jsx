@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import {
   FaArrowRight,
@@ -12,7 +12,12 @@ import {
 import Navbar from "../Components/Landing/Navbar"
 import Footer from "../Components/Footer/Footer"
 import BookingSteps from "../Components/BookingSteps"
-import { searchStays, stays, destinationGroups } from "../data/stays"
+import { stays as fallbackStays } from "../data/stays"
+import {
+  destinationGroupsFor,
+  fetchPublicStays,
+  searchStayList,
+} from "../lib/stays"
 import {
   addDays,
   buildSearchParams,
@@ -43,10 +48,27 @@ function Stays() {
     checkOut,
     guests: String(guests),
   })
+  const [allStays, setAllStays] = useState(fallbackStays)
   const [error, setError] = useState("")
 
-  const matchingStays = searchStays({ destination, guests })
-  const availableStays = stays.filter((stay) => stay.maxGuests >= guests)
+  useEffect(() => {
+    let active = true
+
+    fetchPublicStays().then((list) => {
+      if (active) setAllStays(list)
+    })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const destinationGroups = useMemo(
+    () => destinationGroupsFor(allStays),
+    [allStays]
+  )
+  const matchingStays = searchStayList(allStays, { destination, guests })
+  const availableStays = allStays.filter((stay) => stay.maxGuests >= guests)
   const displayStays = matchingStays.length ? matchingStays : availableStays
   const noExactMatch = Boolean(destination) && matchingStays.length === 0
 

@@ -4,6 +4,7 @@ import Navbar from "../Components/Landing/Navbar";
 import Footer from "../Components/Footer/Footer";
 import BookingSteps from "../Components/BookingSteps";
 import { getStayById } from "../data/stays";
+import { fetchStayById } from "../lib/stays";
 import {
   addDays,
   buildSearchParams,
@@ -22,7 +23,8 @@ function BookingDetails() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  const stay = getStayById(searchParams.get("stay"));
+  const stayId = searchParams.get("stay");
+  const [stay, setStay] = useState(() => getStayById(stayId));
   const checkIn = searchParams.get("checkIn") || todayISO();
   const checkOut = searchParams.get("checkOut") || addDays(checkIn, 2);
   const nights = nightsBetween(checkIn, checkOut);
@@ -34,6 +36,18 @@ function BookingDetails() {
     phone: searchParams.get("phone") || "",
   });
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    let active = true;
+
+    fetchStayById(stayId).then((liveStay) => {
+      if (active && liveStay) setStay(liveStay);
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [stayId]);
 
   useEffect(() => {
     if (!user) return;

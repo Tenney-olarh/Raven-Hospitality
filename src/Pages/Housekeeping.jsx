@@ -97,7 +97,13 @@ function Housekeeping() {
               <div className="house-bottom">
                 <span className="price">{item.price}</span>
                 <span className="house-name">{item.name}</span>
-                <RewardActionButton label="housekeeping request">REQUEST →</RewardActionButton>
+                <RewardActionButton
+                  label="housekeeping request"
+                  category="housekeeping"
+                  item={item.name}
+                >
+                  REQUEST →
+                </RewardActionButton>
               </div>
             </div>
 

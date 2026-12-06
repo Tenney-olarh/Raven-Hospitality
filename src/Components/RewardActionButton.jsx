@@ -2,10 +2,17 @@ import { useState } from "react";
 import { useAuth } from "../context/auth-context";
 import { awardServicePoints, serviceRewardMessage } from "../lib/rewards";
 import { pushNotification } from "../lib/notifications";
+import { createServiceRequest } from "../lib/service-requests";
 
-// Order/Book/Request buttons award 500 points once per usage and leave a
-// notification for the guest's dashboard bell.
-export default function RewardActionButton({ children, label = "service" }) {
+// Order/Book/Request buttons award 500 points once per usage, create a
+// service request for the admin team, and leave a notification for the guest.
+export default function RewardActionButton({
+  children,
+  label = "service",
+  category,
+  item,
+  details,
+}) {
   const { user } = useAuth();
   const [state, setState] = useState("idle");
 
@@ -15,6 +22,16 @@ export default function RewardActionButton({ children, label = "service" }) {
     setState("saving");
 
     const result = await awardServicePoints(user, user?.email);
+
+    if (category) {
+      await createServiceRequest({
+        user,
+        category,
+        item: item || label,
+        details,
+      });
+    }
+
     await pushNotification(
       {
         message: serviceRewardMessage(result, label),

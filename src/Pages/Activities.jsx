@@ -97,7 +97,13 @@ function Activities() {
               <div className="activity-bottom">
                 <span className="price">{item.price}</span>
                 <span className="activity-name">{item.name}</span>
-                <RewardActionButton label="activity booking">BOOK NOW →</RewardActionButton>
+                <RewardActionButton
+                  label="activity booking"
+                  category="activities"
+                  item={item.name}
+                >
+                  BOOK NOW →
+                </RewardActionButton>
               </div>
             </div>
 

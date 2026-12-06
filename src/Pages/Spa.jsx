@@ -86,7 +86,13 @@ function Spa() {
               <div className="spa-bottom">
                 <span className="price">{item.price}</span>
                 <span className="spa-name">{item.name}</span>
-                <RewardActionButton label="spa booking">BOOK NOW →</RewardActionButton>
+                <RewardActionButton
+                  label="spa booking"
+                  category="spa"
+                  item={item.name}
+                >
+                  BOOK NOW →
+                </RewardActionButton>
               </div>
             </div>
 

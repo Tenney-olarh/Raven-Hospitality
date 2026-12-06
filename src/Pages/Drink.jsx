@@ -87,7 +87,13 @@ function Drink() {
               <div className="drink-bottom">
                 <span className="price">{item.price}</span>
                 <span className="drink-name">{item.name}</span>
-                <RewardActionButton label="drink order">ORDER NOW →</RewardActionButton>
+                <RewardActionButton
+                  label="drink order"
+                  category="drinks"
+                  item={item.name.trim()}
+                >
+                  ORDER NOW →
+                </RewardActionButton>
               </div>
             </div>
 
