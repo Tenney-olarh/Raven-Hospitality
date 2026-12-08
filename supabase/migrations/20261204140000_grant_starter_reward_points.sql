@@ -190,3 +190,19 @@ drop trigger if exists on_auth_user_created_grant_rewards on auth.users;
 create trigger on_auth_user_created_grant_rewards
   after insert on auth.users
   for each row execute function public.grant_starter_reward_points();
+
+-- Backfill accounts that were created before the trigger existed. Existing
+-- balances are preserved; only missing reward rows get the starter bonus.
+insert into public.reward_accounts (user_id, points)
+select u.id, 10000
+from auth.users u
+on conflict (user_id) do nothing;
+
+insert into public.notifications (user_id, id, message, type)
+select
+  u.id,
+  'starter-' || u.id::text,
+  'Welcome to Raven Rewards! Your 10,000 starter points have been added.',
+  'rewards'
+from auth.users u
+on conflict (user_id, id) do nothing;

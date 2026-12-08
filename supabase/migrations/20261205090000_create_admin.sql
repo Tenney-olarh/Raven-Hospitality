@@ -74,6 +74,13 @@ create policy "Admins can read all notifications"
   to authenticated
   using (public.is_admin());
 
+-- RLS only filters rows; the signed-in role still needs table privileges.
+-- These are safe to re-run and are normally provided by the earlier
+-- bookings/rewards/notifications migrations.
+grant select, update on public.bookings to authenticated;
+grant select on public.reward_accounts to authenticated;
+grant select on public.notifications to authenticated;
+
 -- ---------------------------------------------------------------------------
 -- Service requests (food, drinks, spa, housekeeping, activities)
 -- ---------------------------------------------------------------------------
@@ -297,24 +304,61 @@ begin
   end if;
 
   return query
-    select
-      max(u.id) as user_id,
-      lower(b.guest_email) as email,
-      max(b.guest_name) as full_name,
-      max(b.guest_phone) as phone,
-      coalesce(max(ra.points), 0)::integer as points,
-      count(b.id) as bookings_count,
-      coalesce(
-        sum(case when b.payment_status = 'confirmed' then b.total else 0 end),
-        0
-      )::bigint as total_spend,
-      max(b.check_in) as last_stay,
-      min(b.created_at) as first_seen
-    from public.bookings b
-    left join auth.users u on lower(u.email) = lower(b.guest_email)
-    left join public.reward_accounts ra on ra.user_id = u.id
-    group by lower(b.guest_email)
-    order by max(b.check_in) desc nulls last;
+    select *
+    from (
+      -- Every registered account, even if they have not booked yet.
+      select
+        u.id as user_id,
+        lower(u.email) as email,
+        coalesce(
+          max(b.guest_name),
+          max(nullif(u.raw_user_meta_data ->> 'full_name', ''))
+        ) as full_name,
+        coalesce(
+          max(b.guest_phone),
+          max(nullif(u.raw_user_meta_data ->> 'phone', ''))
+        ) as phone,
+        coalesce(max(ra.points), 0)::integer as points,
+        count(b.id) as bookings_count,
+        coalesce(
+          sum(case when b.payment_status = 'confirmed' then b.total else 0 end),
+          0
+        )::bigint as total_spend,
+        max(b.check_in) as last_stay,
+        coalesce(min(b.created_at), u.created_at) as first_seen
+      from auth.users u
+      left join public.bookings b
+        on b.user_id = u.id or lower(b.guest_email) = lower(u.email)
+      left join public.reward_accounts ra on ra.user_id = u.id
+      where u.email is not null
+      group by u.id, u.email, u.created_at
+
+      union all
+
+      -- Guests who booked before creating an account.
+      select
+        null::uuid as user_id,
+        lower(b.guest_email) as email,
+        max(b.guest_name) as full_name,
+        max(b.guest_phone) as phone,
+        0::integer as points,
+        count(b.id) as bookings_count,
+        coalesce(
+          sum(case when b.payment_status = 'confirmed' then b.total else 0 end),
+          0
+        )::bigint as total_spend,
+        max(b.check_in) as last_stay,
+        min(b.created_at) as first_seen
+      from public.bookings b
+      where b.guest_email is not null
+        and not exists (
+          select 1
+          from auth.users u
+          where u.id = b.user_id or lower(u.email) = lower(b.guest_email)
+        )
+      group by lower(b.guest_email)
+    ) guests
+    order by guests.last_stay desc nulls last, guests.first_seen desc;
 end;
 $$;
 
